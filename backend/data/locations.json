@@ -1,0 +1,911 @@
+[
+  {
+    "id": "eblock",
+    "name": "E-Block",
+    "type": "Academic",
+    "description": "E-Block \u2014 core academic block with classrooms across ground (E-101\u2013E-108) and upper floors (E-201\u2013E-205), labs, and faculty offices.",
+    "extra": {
+      "floors": 2,
+      "area_m2": 1292,
+      "lat": 30.35344,
+      "lng": 76.372336,
+      "tags": [
+        "Lecture Rooms",
+        "Labs",
+        "Faculty Offices",
+        "WiFi"
+      ]
+    }
+  },
+  {
+    "id": "amritam",
+    "name": "Amritam Hall",
+    "type": "Residential",
+    "description": "Male residential block (Hostel-B) with laundry, mess and high-speed internet in every wing.",
+    "extra": {
+      "floors": 4,
+      "area_m2": 6551,
+      "lat": 30.351503,
+      "lng": 76.363196,
+      "tags": [
+        "Mess",
+        "WiFi",
+        "Laundry",
+        "24\u00d77 Security"
+      ]
+    }
+  },
+  {
+    "id": "agira",
+    "name": "Agira Hall",
+    "type": "Residential",
+    "description": "Agira Hall (formerly Hostel-A) \u2014 928-seater boys' hostel with double-seater rooms, 4 elevators, hygienic mess, and 24x7 WiFi.",
+    "extra": {
+      "floors": 4,
+      "area_m2": 8208,
+      "lat": 30.351649,
+      "lng": 76.364575,
+      "tags": [
+        "Mess",
+        "4 Elevators",
+        "WiFi",
+        "24\u00d77 Security"
+      ]
+    }
+  },
+  {
+    "id": "fblock",
+    "name": "F-Block",
+    "type": "Academic",
+    "description": "Academic block for foundational courses and faculty meetings, with large lecture halls.",
+    "extra": {
+      "floors": 2,
+      "area_m2": 1633,
+      "lat": 30.353951,
+      "lng": 76.372191,
+      "tags": [
+        "Lecture Rooms",
+        "Exam Halls",
+        "Faculty Offices",
+        "WiFi"
+      ]
+    }
+  },
+  {
+    "id": "ira",
+    "name": "Ira Hall",
+    "type": "Residential",
+    "description": "Ira Hall (formerly Hostel-I) \u2014 436-seat girls' hostel with a 24x7 lift, AC reading-cum-library room, in-house gym, and lounge.",
+    "extra": {
+      "floors": 3,
+      "area_m2": 3187,
+      "lat": 30.355027,
+      "lng": 76.36768,
+      "tags": [
+        "Mess",
+        "24x7 Lift",
+        "Reading Room",
+        "Gym",
+        "WiFi"
+      ]
+    }
+  },
+  {
+    "id": "prithvi",
+    "name": "Prithvi Hall",
+    "type": "Residential",
+    "description": "Prithvi Hall (formerly Hostel-C) \u2014 boys' hostel (~387-resident capacity) with 2- and 3-seater AC/non-AC rooms, mess, and 24x7 security.",
+    "extra": {
+      "floors": 4,
+      "area_m2": 8963,
+      "lat": 30.351301,
+      "lng": 76.361327,
+      "tags": [
+        "Mess",
+        "WiFi",
+        "Laundry",
+        "24\u00d77 Security"
+      ]
+    }
+  },
+  {
+    "id": "auditorium",
+    "name": "Auditorium",
+    "type": "Event",
+    "description": "State-of-the-art hall for convocations, cultural nights, seminars and guest lectures, with advanced acoustics and large-audience seating.",
+    "extra": {
+      "floors": 1,
+      "area_m2": 1011,
+      "lat": 30.351966,
+      "lng": 76.370689,
+      "tags": [
+        "Stage",
+        "Lighting",
+        "Seating"
+      ]
+    }
+  },
+  {
+    "id": "frf",
+    "name": "FRF",
+    "type": "Faculty",
+    "description": "Faculty residence block F, in the staff housing precinct.",
+    "extra": {
+      "floors": 3,
+      "area_m2": 890,
+      "lat": 30.354508,
+      "lng": 76.359259,
+      "tags": [
+        "Staff Housing",
+        "Parking"
+      ]
+    }
+  },
+  {
+    "id": "hostelH",
+    "name": "Vyan Hall (Hostel-H)",
+    "type": "Residential",
+    "description": "Vyan Hall (formerly Hostel-H) \u2014 boys' hostel (~600-student capacity) arranged around a central courtyard with gym access and common rooms.",
+    "extra": {
+      "floors": 4,
+      "area_m2": 12179,
+      "lat": 30.352916,
+      "lng": 76.36458,
+      "tags": [
+        "Mess",
+        "WiFi",
+        "Laundry",
+        "24\u00d77 Security"
+      ]
+    }
+  },
+  {
+    "id": "gurudwara",
+    "name": "Gurudwara",
+    "type": "Religious",
+    "description": "The campus Gurudwara \u2014 a quiet space open to everyone, with regular paath and langar on special days.",
+    "extra": {
+      "floors": 1,
+      "area_m2": 1053,
+      "lat": 30.352249,
+      "lng": 76.362564,
+      "tags": [
+        "Open to all",
+        "Quiet space"
+      ]
+    }
+  },
+  {
+    "id": "ananta",
+    "name": "Ananta Hall",
+    "type": "Residential",
+    "description": "Ananta Hall (formerly Hostel-N) \u2014 multi-storey air-conditioned girls' hostel (up to 8 floors, ~500-seat capacity) with elevators, floor lounges, and mess.",
+    "extra": {
+      "floors": 8,
+      "area_m2": 3081,
+      "lat": 30.354436,
+      "lng": 76.367708,
+      "tags": [
+        "Mess",
+        "Elevators",
+        "WiFi",
+        "Laundry",
+        "24\u00d77 Security"
+      ]
+    }
+  },
+  {
+    "id": "hostelG",
+    "name": "Vasudha Hall - Hostel G",
+    "type": "Residential",
+    "description": "Vasudha Hall Block G (Hostel-G) \u2014 234-seat girls' hostel sharing a common lawn and hangout zone with Hostel-E.",
+    "extra": {
+      "floors": 3,
+      "area_m2": 1212,
+      "lat": 30.354326,
+      "lng": 76.36671,
+      "tags": [
+        "Mess",
+        "WiFi",
+        "Laundry",
+        "24\u00d77 Security"
+      ]
+    }
+  },
+  {
+    "id": "vyom",
+    "name": "Vyom Hall",
+    "type": "Residential",
+    "description": "Vyom Hall (formerly Hostel-O) \u2014 928-seater boys' hostel with double-seater rooms, 4 elevators, RO water coolers, and laundry.",
+    "extra": {
+      "floors": 8,
+      "area_m2": 4989,
+      "lat": 30.351445,
+      "lng": 76.362411,
+      "tags": [
+        "Mess",
+        "4 Elevators",
+        "WiFi",
+        "24\u00d77 Security"
+      ]
+    }
+  },
+  {
+    "id": "gblock",
+    "name": "G Block",
+    "type": "Academic",
+    "description": "G Block \u2014 houses the Schools of Mathematics and Chemistry/Biochemistry, computational labs, lecture rooms (G-1xx/G-2xx), and the Thapar Institute Counselling Cell (TICC, Rooms 104\u2013105).",
+    "extra": {
+      "floors": 3,
+      "area_m2": 3113,
+      "lat": 30.353593,
+      "lng": 76.369308,
+      "tags": [
+        "Science Labs",
+        "Lecture Rooms",
+        "TICC (104-105)",
+        "WiFi"
+      ]
+    }
+  },
+  {
+    "id": "vahni",
+    "name": "Vahni Hall",
+    "type": "Residential",
+    "description": "Vahni Hall (formerly Hostel-Q) \u2014 928-seater multi-storey air-conditioned girls' hostel with double-seater rooms and 4 elevators.",
+    "extra": {
+      "floors": 8,
+      "area_m2": 4846,
+      "lat": 30.352027,
+      "lng": 76.367542,
+      "tags": [
+        "Mess",
+        "4 Elevators",
+        "WiFi",
+        "24\u00d77 Security"
+      ]
+    }
+  },
+  {
+    "id": "guest",
+    "name": "Guest House",
+    "type": "Service",
+    "description": "Institute guest house for visiting faculty, examiners, recruiters and parents.",
+    "extra": {
+      "floors": 2,
+      "area_m2": 952,
+      "lat": 30.351942,
+      "lng": 76.369358,
+      "tags": [
+        "Guest Rooms",
+        "Visiting Faculty",
+        "Open to all"
+      ]
+    }
+  },
+  {
+    "id": "ambaram",
+    "name": "Ambaram Hall",
+    "type": "Residential",
+    "description": "Ambaram Hall (formerly Hostel-K) \u2014 two-storey boys' residence across two blocks (~600-student capacity) with mess, laundry, and WiFi.",
+    "extra": {
+      "floors": 2,
+      "area_m2": 7441,
+      "lat": 30.357115,
+      "lng": 76.363617,
+      "tags": [
+        "Mess",
+        "WiFi",
+        "Laundry",
+        "24\u00d77 Security"
+      ]
+    }
+  },
+  {
+    "id": "fra",
+    "name": "Faculty Residential Complex A",
+    "type": "Faculty",
+    "description": "Six-storey faculty housing tower in the residential quarter on the western side of campus.",
+    "extra": {
+      "floors": 6,
+      "area_m2": 539,
+      "lat": 30.353404,
+      "lng": 76.36009,
+      "tags": [
+        "Staff Housing",
+        "Parking"
+      ]
+    }
+  },
+  {
+    "id": "oat",
+    "name": "OAT Open Air Theatre",
+    "type": "Event",
+    "description": "The Open Air Theatre \u2014 where the fests happen. Cultural nights, live music, movie screenings and society auditions under open sky.",
+    "extra": {
+      "floors": 1,
+      "area_m2": 3594,
+      "lat": 30.354416,
+      "lng": 76.362537,
+      "tags": [
+        "Stage",
+        "Lighting",
+        "Seating"
+      ]
+    }
+  },
+  {
+    "id": "tslas",
+    "name": "Thapar School of Liberal Art and Sciences",
+    "type": "Academic",
+    "description": "TSLAS offers BA, BSc, BBA, B.Com and PhD programmes with a strong emphasis on interdisciplinary study \u2014 the non-engineering heart of campus.",
+    "extra": {
+      "floors": 3,
+      "area_m2": 5577,
+      "lat": 30.356493,
+      "lng": 76.372062,
+      "tags": [
+        "Lecture Rooms",
+        "Labs",
+        "Faculty Offices",
+        "WiFi"
+      ]
+    }
+  },
+  {
+    "id": "streat",
+    "name": "Streat Cafe",
+    "type": "Dining",
+    "description": "Popular canteen with rotating meals, beverages and snacks \u2014 an everyday lunch spot between classes.",
+    "extra": {
+      "floors": 1,
+      "area_m2": 312,
+      "lat": 30.35269,
+      "lng": 76.370796,
+      "tags": [
+        "Cafe",
+        "Snacks & Beverages",
+        "Seating"
+      ]
+    }
+  },
+  {
+    "id": "deans",
+    "name": "Dean's Office",
+    "type": "Admin",
+    "description": "Offices of the Deans of Academic Affairs, Student Affairs and Research \u2014 where most approvals, registrations and student petitions are processed.",
+    "extra": {
+      "floors": 2,
+      "area_m2": 3183,
+      "lat": 30.355284,
+      "lng": 76.370592,
+      "tags": [
+        "Offices",
+        "Meeting Rooms"
+      ]
+    }
+  },
+  {
+    "id": "library",
+    "name": "Nava Nalanda Library",
+    "type": "Academic",
+    "description": "Nava Nalanda Central Library \u2014 5-storey iconic central library with Circulation/OPAC on the ground floor, open-access book stacks, quiet reading zones, group discussion rooms, and 24x7 exam-season access.",
+    "extra": {
+      "floors": 5,
+      "area_m2": 2769,
+      "lat": 30.354359,
+      "lng": 76.369882,
+      "tags": [
+        "Reading Halls",
+        "Book Stacks",
+        "Digital Library",
+        "Discussion Rooms",
+        "WiFi"
+      ]
+    }
+  },
+  {
+    "id": "mandir",
+    "name": "Shiv Mandir",
+    "type": "Religious",
+    "description": "Small temple on campus, used daily by students and staff and busy during festivals.",
+    "extra": {
+      "floors": 1,
+      "area_m2": 518,
+      "lat": 30.352496,
+      "lng": 76.362767,
+      "tags": [
+        "Open to all",
+        "Quiet space"
+      ]
+    }
+  },
+  {
+    "id": "hD",
+    "name": "Anantam Hall - Block D",
+    "type": "Residential",
+    "description": "Eight-storey student residence tower \u2014 the tallest occupied buildings on campus.",
+    "extra": {
+      "floors": 8,
+      "area_m2": 1368,
+      "lat": 30.352485,
+      "lng": 76.360615,
+      "tags": [
+        "Mess",
+        "WiFi",
+        "Laundry",
+        "24\u00d77 Security"
+      ]
+    }
+  },
+  {
+    "id": "frd",
+    "name": "FRD",
+    "type": "Faculty",
+    "description": "Faculty residence block D, in the staff housing precinct.",
+    "extra": {
+      "floors": 3,
+      "area_m2": 890,
+      "lat": 30.354562,
+      "lng": 76.359912,
+      "tags": [
+        "Staff Housing",
+        "Parking"
+      ]
+    }
+  },
+  {
+    "id": "frc",
+    "name": "Faculty Residential Complex C",
+    "type": "Faculty",
+    "description": "Eight-storey faculty housing tower, the tallest of the staff residences.",
+    "extra": {
+      "floors": 8,
+      "area_m2": 539,
+      "lat": 30.353939,
+      "lng": 76.359991,
+      "tags": [
+        "Staff Housing",
+        "Parking"
+      ]
+    }
+  },
+  {
+    "id": "anantam",
+    "name": "Anantam Hall",
+    "type": "Residential",
+    "description": "Anantam Hall (formerly Hostel-M) \u2014 8-storey boys' hostel complex across 4 towers (~1,148-student capacity) with AC/non-AC rooms, elevators, mess, and recreation lounges.",
+    "extra": {
+      "floors": 8,
+      "area_m2": 19117,
+      "lat": 30.352487,
+      "lng": 76.360836,
+      "tags": [
+        "Mess",
+        "Elevators",
+        "WiFi",
+        "Laundry",
+        "24\u00d77 Security"
+      ]
+    }
+  },
+  {
+    "id": "cos",
+    "name": "Cos Complex",
+    "type": "Service",
+    "description": "The campus convenience hub: stationery, salon, ATM, printouts, a supermarket and a row of food outlets. The default 'I need something right now' stop.",
+    "extra": {
+      "floors": 2,
+      "area_m2": 1829,
+      "lat": 30.354187,
+      "lng": 76.362399,
+      "tags": [
+        "Shops",
+        "ATMs",
+        "Food Outlets",
+        "Society Rooms"
+      ]
+    }
+  },
+  {
+    "id": "vasudha",
+    "name": "Vasudha Hall",
+    "type": "Residential",
+    "description": "Girls' hostel with secure accommodation and full residential facilities including mess and WiFi.",
+    "extra": {
+      "floors": 5,
+      "area_m2": 16419,
+      "lat": 30.354688,
+      "lng": 76.366735,
+      "tags": [
+        "Mess",
+        "WiFi",
+        "Laundry",
+        "24\u00d77 Security"
+      ]
+    }
+  },
+  {
+    "id": "hblock",
+    "name": "H-Block",
+    "type": "Academic",
+    "description": "One of the newer academic blocks, built alongside the TAN complex. Research space, seminar rooms and postgraduate studies for the core electrical branches.",
+    "extra": {
+      "floors": 4,
+      "area_m2": 1859,
+      "lat": 30.353304,
+      "lng": 76.372885,
+      "tags": [
+        "Lecture Rooms",
+        "Research Labs",
+        "Seminar Rooms",
+        "WiFi"
+      ]
+    }
+  },
+  {
+    "id": "tejas",
+    "name": "Tejas Hall",
+    "type": "Residential",
+    "description": "Tejas Hall (formerly Hostel-J) \u2014 multi-storey twin-tower boys' hostel (1,170-student capacity across 78 clusters) with single-seater rooms and 4 elevators.",
+    "extra": {
+      "floors": 7,
+      "area_m2": 4377,
+      "lat": 30.352831,
+      "lng": 76.363432,
+      "tags": [
+        "Mess",
+        "4 Elevators",
+        "WiFi",
+        "24\u00d77 Security"
+      ]
+    }
+  },
+  {
+    "id": "kravings",
+    "name": "Kravings",
+    "type": "Dining",
+    "description": "The main food court \u2014 Domino's, Subway, Anna Chowpati, NIC, Moti Mahal, Burgrill and Barista under one roof, veg and non-veg.",
+    "extra": {
+      "floors": 1,
+      "area_m2": 1314,
+      "lat": 30.353611,
+      "lng": 76.367108,
+      "tags": [
+        "Food Court",
+        "Multi-cuisine",
+        "Seating",
+        "WiFi"
+      ]
+    }
+  },
+  {
+    "id": "frb",
+    "name": "Faculty Residential Complex B",
+    "type": "Faculty",
+    "description": "Six-storey faculty housing tower with parking and landscaped setbacks.",
+    "extra": {
+      "floors": 6,
+      "area_m2": 539,
+      "lat": 30.353675,
+      "lng": 76.360044,
+      "tags": [
+        "Staff Housing",
+        "Parking"
+      ]
+    }
+  },
+  {
+    "id": "neeram",
+    "name": "Neeram Hall",
+    "type": "Residential",
+    "description": "Neeram Hall (formerly Hostel-D) \u2014 928-seater boys' hostel with double-seater rooms, elevator access, study rooms, and leisure facilities.",
+    "extra": {
+      "floors": 8,
+      "area_m2": 4989,
+      "lat": 30.351133,
+      "lng": 76.360039,
+      "tags": [
+        "Mess",
+        "Elevators",
+        "WiFi",
+        "24\u00d77 Security"
+      ]
+    }
+  },
+  {
+    "id": "hC",
+    "name": "Anantam Hall - Block C",
+    "type": "Residential",
+    "description": "Eight-storey student residence tower in the new hostel cluster, with mess and recreation at ground level.",
+    "extra": {
+      "floors": 8,
+      "area_m2": 1325,
+      "lat": 30.352045,
+      "lng": 76.361001,
+      "tags": [
+        "Mess",
+        "WiFi",
+        "Laundry",
+        "24\u00d77 Security"
+      ]
+    }
+  },
+  {
+    "id": "frg",
+    "name": "FRG",
+    "type": "Faculty",
+    "description": "Faculty residence block G, in the staff housing precinct.",
+    "extra": {
+      "floors": 3,
+      "area_m2": 890,
+      "lat": 30.35497,
+      "lng": 76.359229,
+      "tags": [
+        "Staff Housing",
+        "Parking"
+      ]
+    }
+  },
+  {
+    "id": "sbi",
+    "name": "SBI Bank",
+    "type": "Service",
+    "description": "On-campus State Bank of India branch and ATM, handling student accounts, fee transactions and education loans.",
+    "extra": {
+      "floors": 2,
+      "area_m2": 308,
+      "lat": 30.35265,
+      "lng": 76.370469,
+      "tags": [
+        "Banking",
+        "ATM",
+        "Open to all"
+      ]
+    }
+  },
+  {
+    "id": "hA",
+    "name": "Anantam Hall - Block A",
+    "type": "Residential",
+    "description": "An eight-storey student residence tower in the western hostel precinct \u2014 part of the 2018 campus expansion.",
+    "extra": {
+      "floors": 8,
+      "area_m2": 1415,
+      "lat": 30.352898,
+      "lng": 76.360913,
+      "tags": [
+        "Mess",
+        "WiFi",
+        "Laundry",
+        "24\u00d77 Security"
+      ]
+    }
+  },
+  {
+    "id": "gcanteen",
+    "name": "Canteen(G Block)",
+    "type": "Dining",
+    "description": "Home-style cooked meals, beverages and snacks right next to the science block \u2014 cheap, fast and busy between lectures.",
+    "extra": {
+      "floors": 1,
+      "area_m2": 195,
+      "lat": 30.352802,
+      "lng": 76.36894,
+      "tags": [
+        "Canteen",
+        "Meals & Snacks",
+        "Seating"
+      ]
+    }
+  },
+  {
+    "id": "tan",
+    "name": "Tan Complex",
+    "type": "Innovation",
+    "description": "TAN Building (Lecture Hall Complex-III) \u2014 ground, first, and second floors (T101\u2013T303) with smart classrooms, examination halls, and departmental faculty/incubation spaces.",
+    "extra": {
+      "floors": 3,
+      "area_m2": 2012,
+      "lat": 30.353608,
+      "lng": 76.36854,
+      "tags": [
+        "Lecture Halls (T1xx-T3xx)",
+        "Faculty Offices",
+        "Exam Halls",
+        "WiFi"
+      ]
+    }
+  },
+  {
+    "id": "bblock",
+    "name": "B-Block",
+    "type": "Academic",
+    "description": "B-Block \u2014 multi-floor academic block housing lecture & tutorial rooms (B-1xx to B-3xx), laboratories, drawing halls, and CILP (Placement Cell) on the ground floor.",
+    "extra": {
+      "floors": 3,
+      "area_m2": 2631,
+      "lat": 30.353095,
+      "lng": 76.371329,
+      "tags": [
+        "Lecture Rooms",
+        "Labs",
+        "Drawing Halls",
+        "WiFi"
+      ]
+    }
+  },
+  {
+    "id": "directorate",
+    "name": "Directorate",
+    "type": "Admin",
+    "description": "Administrative headquarters of the Institute \u2014 strategic planning, institutional development and executive decision-making. It sits at the formal front of campus near the Auditorium.",
+    "extra": {
+      "floors": 2,
+      "area_m2": 1340,
+      "lat": 30.352679,
+      "lng": 76.371724,
+      "tags": [
+        "Offices",
+        "Meeting Rooms"
+      ]
+    }
+  },
+  {
+    "id": "fre",
+    "name": "FRE",
+    "type": "Faculty",
+    "description": "Faculty residence block E, in the staff housing precinct.",
+    "extra": {
+      "floors": 3,
+      "area_m2": 890,
+      "lat": 30.355037,
+      "lng": 76.359837,
+      "tags": [
+        "Staff Housing",
+        "Parking"
+      ]
+    }
+  },
+  {
+    "id": "hostelE",
+    "name": "Vasudha Hall - Hostel E",
+    "type": "Residential",
+    "description": "Vasudha Hall Block E (Hostel-E) \u2014 234-seat girls' hostel with 4-seater, triple, and single AC rooms.",
+    "extra": {
+      "floors": 3,
+      "area_m2": 1212,
+      "lat": 30.355078,
+      "lng": 76.36659,
+      "tags": [
+        "Mess",
+        "WiFi",
+        "Laundry",
+        "24\u00d77 Security"
+      ]
+    }
+  },
+  {
+    "id": "hB",
+    "name": "Anantam Hall - Block B",
+    "type": "Residential",
+    "description": "Eight-storey student residence tower with lifts, study lounges and common rooms on every few floors.",
+    "extra": {
+      "floors": 8,
+      "area_m2": 1355,
+      "lat": 30.352451,
+      "lng": 76.361369,
+      "tags": [
+        "Mess",
+        "WiFi",
+        "Laundry",
+        "24\u00d77 Security"
+      ]
+    }
+  },
+  {
+    "id": "mech",
+    "name": "Mechanical Workshop",
+    "type": "Academic",
+    "description": "Heavy workshop and machine-lab space for the Mechanical Engineering Department \u2014 manufacturing, CAD/CAM, thermal and robotics work.",
+    "extra": {
+      "floors": 2,
+      "area_m2": 4328,
+      "lat": 30.354535,
+      "lng": 76.371425,
+      "tags": [
+        "Workshops",
+        "Machine Labs",
+        "Testing Labs"
+      ]
+    }
+  },
+  {
+    "id": "venture",
+    "name": "Venture Lab",
+    "type": "Innovation",
+    "description": "TIET's entrepreneurship engine \u2014 it catalyses innovation, startup formation and business growth in the region.",
+    "extra": {
+      "floors": 2,
+      "area_m2": 2368,
+      "lat": 30.355691,
+      "lng": 76.372044,
+      "tags": [
+        "Project Labs",
+        "Mentorship",
+        "WiFi"
+      ]
+    }
+  },
+  {
+    "id": "poly",
+    "name": "Polytechnic Building",
+    "type": "Academic",
+    "description": "The old Thapar Polytechnic College building, absorbed into the Institute and converted into academic use.",
+    "extra": {
+      "floors": 3,
+      "area_m2": 1883,
+      "lat": 30.35759,
+      "lng": 76.367409,
+      "tags": [
+        "Lecture Rooms",
+        "Labs",
+        "Faculty Offices",
+        "WiFi"
+      ]
+    }
+  },
+  {
+    "id": "dblock",
+    "name": "D-Block",
+    "type": "Academic",
+    "description": "Academic block in the eastern core, used for departmental classes, tutorials and faculty offices.",
+    "extra": {
+      "floors": 3,
+      "area_m2": 785,
+      "lat": 30.353964,
+      "lng": 76.370589,
+      "tags": [
+        "Lecture Rooms",
+        "CAD & Labs",
+        "Faculty Offices",
+        "WiFi"
+      ]
+    }
+  },
+  {
+    "id": "lt",
+    "name": "LT Building",
+    "type": "Academic",
+    "description": "The Lecture Theatre complex \u2014 the tiered halls where the big first and second year classes happen. A typical hall seats around 150 students with full A/V.",
+    "extra": {
+      "floors": 2,
+      "area_m2": 9015,
+      "lat": 30.355011,
+      "lng": 76.369372,
+      "tags": [
+        "Tiered Lecture Halls",
+        "Audio-Visual",
+        "WiFi"
+      ]
+    }
+  },
+  {
+    "id": "cblock",
+    "name": "C-Block",
+    "type": "Academic",
+    "description": "Home of the Electrical & Instrumentation Engineering Department (EIED) \u2014 classrooms, machine and instrumentation labs, and faculty rooms.",
+    "extra": {
+      "floors": 2,
+      "area_m2": 2374,
+      "lat": 30.353539,
+      "lng": 76.371228,
+      "tags": [
+        "Lecture Rooms",
+        "EIED Labs",
+        "Faculty Offices",
+        "WiFi"
+      ]
+    }
+  }
+]

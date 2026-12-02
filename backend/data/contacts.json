@@ -1,0 +1,18 @@
+{
+  "FACULTY_CABIN":        { "office": "Respective Department Office", "location": "Department Block", "email": "queries_studentaffairs@thapar.edu" },
+  "FACULTY":              { "office": "Respective Department Office", "location": "Department Block", "email": "queries_studentaffairs@thapar.edu" },
+  "ELECTIVES":            { "office": "CSED Head Office", "location": "Tan Complex / Academic Block", "email": "neeraj.kumar@thapar.edu" },
+  "COURSE_REGISTRATION":  { "office": "Academic Section", "location": "Directorate / Admin Office", "email": "skguleria@thapar.edu" },
+  "EXAMINATIONS":         { "office": "Examination Section", "location": "Directorate / Admin Office", "email": "coe@thapar.edu" },
+  "ATTENDANCE":           { "office": "Faculty Advisor / Academic Section", "location": "Department Office", "email": "skguleria@thapar.edu" },
+  "LEAVE":                { "office": "Dean of Academic Affairs Office", "location": "Dean's Office", "email": "doaaoffice@thapar.edu" },
+  "FEES":                 { "office": "Accounts Section", "location": "Directorate / Admin Office", "email": "rachnawadhwa@thapar.edu" },
+  "HOSTEL":               { "office": "Chief Warden / DOSA Office", "location": "Dean's Office", "email": "dosa.office@thapar.edu" },
+  "SCHOLARSHIP":          { "office": "Dean of Academic Affairs", "location": "Dean's Office", "email": "doaaoffice@thapar.edu" },
+  "ADMINISTRATION":       { "office": "Academic Section (Front Desk)", "location": "Directorate / Admin Office", "email": "dr_a@thapar.edu" },
+  "ACADEMICS":            { "office": "Dean of Academic Affairs Office", "location": "Dean's Office", "email": "doaaoffice@thapar.edu" },
+  "CLUBS":                { "office": "Dean of Student Affairs (DOSA)", "location": "Dean's Office", "email": "dosa.office@thapar.edu" },
+  "PLACEMENTS":           { "office": "CILP (Placement Cell)", "location": "B-Block Ground Floor", "email": "asjawanda@thapar.edu" },
+  "CAMPUS":               { "office": "Dean of Student Affairs", "location": "Dean's Office", "email": "dosa.office@thapar.edu" },
+  "GENERAL":              { "office": "Student Help Desk", "location": "Directorate / Dean's Office", "email": "queries_studentaffairs@thapar.edu" }
+}

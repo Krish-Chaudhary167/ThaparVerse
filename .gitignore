@@ -3,4 +3,12 @@ node_modules/
 *.blend1
 *.blend@
 .env
+.env.*
+!.env.example
 .vscode/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/index_store/

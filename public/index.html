@@ -1,99 +1,1284 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ThaparVerse</title>
+<meta charset="utf-8" />
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=b6d332fc-e673-4ddd-81eb-db5a0a178394
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="thaparverse-api" content="" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>ThaparVerse — TIET Patiala in 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #0f1220; font-family: system-ui, sans-serif; }
-  #tip { position: fixed; pointer-events: none; display: none; max-width: 260px; padding: 10px 12px;
-         background: rgba(20,24,40,.95); color: #fff; border: 1px solid #3b4270; border-radius: 8px; font-size: 14px; }
-  #tip b { display: block; margin-bottom: 4px; font-size: 15px; }
-  #msg { position: fixed; top: 12px; left: 12px; color: #aab; font-size: 13px; }
+  :root{
+    --bg:#070b12; --panel:rgba(12,17,28,.84); --panel-solid:#0c111c;
+    --stroke:rgba(255,255,255,.10); --stroke-strong:rgba(255,255,255,.22);
+    --text:#eef2f8; --muted:#95a3b8; --accent:#ff5a3c; --accent-2:#ffb03a;
+    --radius:16px; --shadow:0 20px 60px rgba(0,0,0,.55);
+  }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#070b12; } }
+  :root[data-theme="dark"]{ --bg:#070b12; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,-apple-system,sans-serif;overflow:hidden;overscroll-behavior:none}
+  canvas{display:block}
+  #app{position:fixed;inset:0}
+  .mono{font-variant-numeric:tabular-nums}
+
+  #loader{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+    background:radial-gradient(1200px 700px at 50% 40%,#16233a 0%,#070b12 70%);transition:opacity .8s ease,visibility .8s}
+  #loader.done{opacity:0;visibility:hidden;pointer-events:none}
+  .brandmark{font-family:'Space Grotesk';font-weight:700;font-size:clamp(32px,7vw,62px);letter-spacing:-.03em}
+  .brandmark span{background:linear-gradient(92deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .bar{width:min(340px,70vw);height:3px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s}
+  #loadTxt{font-size:12px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+  #loadSub{font-size:11px;color:#5d6b82;margin-top:-8px}
+
+  #topbar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:12px;padding:14px 18px;
+    background:linear-gradient(180deg,rgba(7,11,18,.88),rgba(7,11,18,0));pointer-events:none}
+  #topbar>*{pointer-events:auto}
+  .logo{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk';font-weight:700;font-size:19px;letter-spacing:-.02em}
+  .logo .dot{width:11px;height:11px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 0 16px var(--accent)}
+  .logo small{display:block;font-family:'Inter';font-weight:500;font-size:10px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-top:1px}
+  .spacer{flex:1}
+  .search{position:relative}
+  .search input{width:min(290px,40vw);background:var(--panel);border:1px solid var(--stroke);color:var(--text);
+    padding:10px 14px 10px 36px;border-radius:12px;font-size:13.5px;outline:none;backdrop-filter:blur(14px)}
+  .search input:focus{border-color:var(--accent)}
+  .search input::placeholder{color:#6f7c92}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5}
+  #results{position:absolute;top:46px;left:0;width:min(290px,40vw);background:var(--panel-solid);border:1px solid var(--stroke);
+    border-radius:12px;overflow:hidden;box-shadow:var(--shadow);display:none;max-height:46vh;overflow-y:auto}
+  #results div{padding:9px 13px;font-size:13px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.05)}
+  #results div:hover{background:rgba(255,90,60,.16)}
+  #results div b{display:block;font-weight:600}
+  #results div i{font-style:normal;font-size:11px;color:var(--muted)}
+  .btn{background:var(--panel);border:1px solid var(--stroke);color:var(--text);padding:9px 12px;border-radius:12px;
+    font-size:12.5px;font-weight:500;cursor:pointer;backdrop-filter:blur(14px);transition:.18s;white-space:nowrap}
+  .btn:hover{border-color:var(--stroke-strong);background:rgba(255,255,255,.08)}
+  .btn.active{border-color:var(--accent);color:#fff;background:rgba(255,90,60,.18)}
+  .seg{display:flex;background:var(--panel);border:1px solid var(--stroke);border-radius:12px;overflow:hidden;backdrop-filter:blur(14px)}
+  .seg button{background:none;border:0;color:var(--muted);padding:9px 11px;font-size:12px;cursor:pointer;font-family:inherit}
+  .seg button.on{background:rgba(255,255,255,.10);color:#fff}
+
+  #filters{position:fixed;left:18px;top:74px;z-index:25;display:flex;flex-direction:column;gap:6px;max-width:196px}
+  .chip{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--stroke);padding:7px 11px;
+    border-radius:11px;font-size:12px;cursor:pointer;backdrop-filter:blur(14px);user-select:none;transition:.16s}
+  .chip .sw{width:9px;height:9px;border-radius:3px;flex:none}
+  .chip.off{opacity:.36}
+  .chip .n{margin-left:auto;font-size:10.5px;color:var(--muted)}
+
+  #tip{position:fixed;z-index:40;pointer-events:none;opacity:0;transform:translate(-50%,-115%) scale(.96);transition:opacity .13s,transform .13s;
+    background:rgba(10,15,24,.94);border:1px solid var(--stroke-strong);border-radius:14px;padding:11px 13px;min-width:190px;max-width:300px;
+    box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+  #tip.show{opacity:1;transform:translate(-50%,-125%) scale(1)}
+  #tip .cat{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;margin-bottom:4px}
+  #tip h4{margin:0 0 5px;font-family:'Space Grotesk';font-size:15.5px;font-weight:600}
+  #tip p{margin:0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+  #tip .hint{margin-top:8px;font-size:10px;color:#65718a}
+
+  #panel{position:fixed;right:16px;top:74px;width:332px;max-height:calc(100vh - 160px);z-index:28;background:var(--panel);
+    border:1px solid var(--stroke);border-radius:var(--radius);backdrop-filter:blur(22px);box-shadow:var(--shadow);overflow:hidden;
+    transform:translateX(120%);transition:transform .38s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column}
+  #panel.open{transform:none}
+  #panel .hd{padding:16px 18px 12px;border-bottom:1px solid var(--stroke);position:relative}
+  #panel .hd .cat{font-size:9.5px;letter-spacing:.17em;text-transform:uppercase;font-weight:600}
+  #panel h3{margin:6px 0 0;font-family:'Space Grotesk';font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.2;padding-right:28px}
+  #panel .close{position:absolute;right:13px;top:13px;width:25px;height:25px;border-radius:8px;border:1px solid var(--stroke);background:none;color:var(--muted);cursor:pointer;font-size:15px;line-height:1}
+  #panel .bd{padding:15px 18px 18px;overflow-y:auto}
+  #panel .bd p{margin:0 0 14px;font-size:13px;line-height:1.62;color:#c3cddc}
+  .kicker{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#66738a;font-weight:600;margin:0 0 8px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .tags span{font-size:11px;padding:5px 9px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--stroke);color:#cdd6e4}
+  .meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+  .meta div{background:rgba(255,255,255,.04);border:1px solid var(--stroke);border-radius:10px;padding:9px 11px}
+  .meta b{display:block;font-size:14px;font-family:'Space Grotesk';font-weight:600}
+  .meta i{font-style:normal;font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:#66738a}
+  .acts{display:flex;gap:8px}
+  .acts a,.acts button{flex:1;text-align:center;text-decoration:none;font-size:12px;padding:10px;border-radius:11px;cursor:pointer;
+    font-family:inherit;border:1px solid var(--stroke);background:rgba(255,255,255,.05);color:var(--text)}
+  .acts .prim{background:linear-gradient(100deg,var(--accent),#ff7a4d);border-color:transparent;color:#fff;font-weight:600}
+
+  #help{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:25;display:flex;gap:14px;background:var(--panel);
+    border:1px solid var(--stroke);padding:9px 16px;border-radius:99px;font-size:11px;color:var(--muted);backdrop-filter:blur(14px);white-space:nowrap}
+  #help b{color:#dbe3ee;font-weight:600}
+  #help .sep{opacity:.25}
+
+  #minimap{position:fixed;left:18px;bottom:16px;z-index:25;width:172px;height:130px;border-radius:14px;border:1px solid var(--stroke);
+    background:rgba(10,15,24,.8);backdrop-filter:blur(14px);overflow:hidden;box-shadow:var(--shadow)}
+  #minimap canvas{width:100%;height:100%;display:block}
+  #mmN{position:absolute;right:7px;top:5px;font-size:9px;color:#8fa0b8;letter-spacing:.1em}
+
+  #botBtn{position:fixed;right:18px;bottom:16px;z-index:29;width:54px;height:54px;border-radius:50%;border:0;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 10px 34px rgba(255,90,60,.45);display:grid;place-items:center;transition:.2s}
+  #botBtn:hover{transform:scale(1.07)}
+  #bot{position:fixed;right:18px;bottom:82px;width:360px;max-height:66vh;z-index:31;display:none;flex-direction:column;background:var(--panel);
+    border:1px solid var(--stroke);border-radius:var(--radius);backdrop-filter:blur(22px);box-shadow:var(--shadow);overflow:hidden;transition:right .3s ease}
+  #bot.open{display:flex}
+  body.panel-open #bot{right:364px}
+  #bot .hd{padding:12px 14px;border-bottom:1px solid var(--stroke);display:flex;align-items:center;gap:8px}
+  #bot .hd b{font-family:'Space Grotesk';font-size:14px}
+  #bot .hd em{font-style:normal;font-size:10px;color:#3ddc97;margin-left:auto;padding:2px 7px;border-radius:99px;background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.28)}
+  #bot .hd em.off{color:#ffb03a;background:rgba(255,176,58,.12);border-color:rgba(255,176,58,.28)}
+  #botCfgBtn{background:none;border:1px solid var(--stroke);color:var(--muted);border-radius:7px;padding:2px 7px;font-size:11px;cursor:pointer}
+  #botCfg{display:none;padding:9px 12px;border-bottom:1px solid var(--stroke);background:rgba(7,11,18,.65);gap:6px;align-items:center}
+  #botCfg.open{display:flex}
+  #botCfg input{flex:1;background:rgba(255,255,255,.06);border:1px solid var(--stroke);color:var(--text);padding:6px 8px;border-radius:7px;font-size:11px;outline:none}
+  #botCfg button{background:var(--accent);border:0;color:#fff;padding:6px 9px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer}
+  #botLog{flex:1;overflow-y:auto;padding:13px 14px;display:flex;flex-direction:column;gap:10px;min-height:190px}
+  .msg{font-size:12.5px;line-height:1.55;padding:9px 12px;border-radius:12px;max-width:92%}
+  .msg.bot{background:rgba(255,255,255,.06);border:1px solid var(--stroke);align-self:flex-start;border-bottom-left-radius:4px}
+  .msg.me{background:linear-gradient(100deg,var(--accent),#ff7a4d);align-self:flex-end;border-bottom-right-radius:4px;color:#fff}
+  .msg .bmeta{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;font-size:9.5px;text-transform:uppercase;letter-spacing:.08em}
+  .msg .pill{padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.09);color:#dbe3ee;font-weight:600}
+  .msg .pill.hi{background:rgba(61,220,151,.16);color:#78f0b7}
+  .msg .pill.lo{background:rgba(255,176,58,.16);color:#ffd180}
+  .msg .flybtn{margin-top:7px;display:inline-flex;align-items:center;gap:5px;background:rgba(255,90,60,.18);border:1px solid rgba(255,90,60,.45);
+    color:#ffd6cd;padding:5px 9px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer}
+  .msg .flybtn:hover{background:rgba(255,90,60,.32)}
+  .msg .srcs{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.08);font-size:10.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+  .msg .srcs a{color:#93c5fd;text-decoration:none}
+  .msg .srcs a:hover{text-decoration:underline}
+  .msg .esc{margin-top:7px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:10.5px;color:#cbd5e1}
+  .qchips{display:flex;flex-wrap:wrap;gap:5px;padding:0 14px 8px}
+  .qchips button{background:rgba(255,255,255,.06);border:1px solid var(--stroke);color:#cbd5e1;padding:4px 8px;border-radius:99px;font-size:10.5px;cursor:pointer}
+  .qchips button:hover{border-color:var(--accent);color:#fff}
+  #botIn{display:flex;border-top:1px solid var(--stroke)}
+  #botIn input{flex:1;background:none;border:0;color:var(--text);padding:12px 14px;font-size:12.5px;outline:none;font-family:inherit}
+  #botIn button{background:none;border:0;color:var(--accent);padding:0 15px;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit}
+
+  #attr{position:fixed;right:10px;bottom:76px;z-index:20;font-size:9.5px;color:#5f6c80;background:rgba(10,15,24,.55);
+    padding:3px 8px;border-radius:6px;pointer-events:auto}
+  #attr a{color:#7f8ea5}
+
+  ::-webkit-scrollbar{width:7px;height:7px}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:9px}
+
+  @media (max-width:880px){
+    #filters,#minimap{display:none}
+    #panel{right:10px;left:10px;width:auto;top:auto;bottom:80px;max-height:52vh;transform:translateY(150%)}
+    #panel.open{transform:none}
+    #help{font-size:10px;gap:9px;padding:8px 12px;left:12px;right:84px;transform:none;justify-content:center;overflow:hidden}
+    .search input{width:36vw}
+    #bot,body.panel-open #bot{left:10px;right:10px;width:auto}
+    .logo small{display:none}
+    #attr{bottom:150px;right:6px}
+  }
 </style>
 </head>
 <body>
-<div id="msg">ThaparVerse: loading campus...</div>
-<div id="tip"></div>
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-} }
-</script>
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+<div id="app"></div>
 
+<div id="loader">
+  <div class="brandmark">Thapar<span>Verse</span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="loadTxt">Loading campus…</div>
+  <div id="loadSub">Built from real OpenStreetMap footprints</div>
+</div>
+
+<div id="topbar">
+  <div class="logo"><span class="dot"></span><div>ThaparVerse<small>TIET Patiala · 3D Campus</small></div></div>
+  <div class="spacer"></div>
+  <div class="search">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" placeholder="Search a block, hostel, canteen…" autocomplete="off" />
+    <div id="results"></div>
+  </div>
+  <div class="seg" id="tod">
+    <button data-t="dawn">Dawn</button><button data-t="day" class="on">Day</button>
+    <button data-t="dusk">Dusk</button><button data-t="night">Night</button>
+  </div>
+  <button class="btn" id="tourBtn">▶ Tour</button>
+  <button class="btn" id="resetBtn">⟲</button>
+</div>
+
+<div id="filters"></div>
+
+<div id="tip"><div class="cat"></div><h4></h4><p></p><div class="hint">Click for details →</div></div>
+
+<aside id="panel">
+  <div class="hd"><button class="close" id="pClose">×</button><div class="cat"></div><h3></h3></div>
+  <div class="bd">
+    <p id="pDesc"></p>
+    <div class="kicker" id="kTags">Facilities</div>
+    <div class="tags" id="pTags"></div>
+    <div class="kicker">Footprint</div>
+    <div class="meta">
+      <div><b id="pFloors">—</b><i>Floors</i></div>
+      <div><b id="pArea">—</b><i>Ground area</i></div>
+      <div><b id="pLat" class="mono">—</b><i>Latitude</i></div>
+      <div><b id="pLng" class="mono">—</b><i>Longitude</i></div>
+    </div>
+    <div class="acts">
+      <a class="prim" id="pNav" target="_blank" rel="noopener">Open in Maps</a>
+      <button id="pAsk">Ask the bot</button>
+    </div>
+  </div>
+</aside>
+
+<div id="minimap"><canvas id="mm" width="344" height="260"></canvas><div id="mmN">N ↑</div></div>
+
+<div id="help">
+  <span><b>Drag</b> orbit</span><span class="sep">·</span>
+  <span><b>Right-drag</b> pan</span><span class="sep">·</span>
+  <span><b>Scroll</b> zoom</span><span class="sep">·</span>
+  <span><b>Hover</b> a building</span>
+</div>
+
+<div id="attr">Geometry © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL)</div>
+
+<button id="botBtn" title="Campus assistant">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-3.2-.5L3 21l1.7-4.3A8.3 8.3 0 0 1 3 11.5C3 6.8 7 3 12 3s9 3.8 9 8.5z"/></svg>
+</button>
+<div id="bot">
+  <div class="hd">
+    <span id="botDot" style="width:9px;height:9px;border-radius:50%;background:#3ddc97;display:inline-block"></span>
+    <b>ThaparVerse Assistant</b>
+    <em id="botStatus">connecting…</em>
+    <button id="botCfgBtn" title="Configure backend URL">API</button>
+  </div>
+  <div id="botCfg">
+    <input id="botApiInput" placeholder="https://your-backend.onrender.com" />
+    <button id="botApiSave">Save</button>
+  </div>
+  <div id="botLog"></div>
+  <div class="qchips" id="botChips">
+    <button type="button" data-q="Where is Dr. Neeraj Kumar's cabin?">Prof cabin</button>
+    <button type="button" data-q="Where is Nava Nalanda Library?">Library</button>
+    <button type="button" data-q="What is the minimum attendance rule?">Attendance</button>
+    <button type="button" data-q="How do I apply for leave?">Leave rules</button>
+  </div>
+  <div id="botIn"><input id="botQ" placeholder="Ask about a professor's cabin, block, or TIET rule…" /><button id="botSend">Send</button></div>
+</div>
+
+<script id="campusdata" type="application/json">{"b":[{"id":"eblock","n":"E-Block","c":"academic","fl":2,"h":8.4,"st":"brick","p":[[570.0,123.6],[572.7,120.1],[568.8,116.6],[568.2,111.2],[571.2,107.6],[567.9,105.0],[578.9,91.1],[587.1,97.6],[590.8,97.6],[597.2,89.5],[610.9,100.2],[604.6,108.2],[604.8,111.1],[612.9,117.5],[601.9,131.4],[593.7,125.1],[590.8,125.3],[583.7,134.3]],"x":589.4,"z":111.7,"lat":30.35344,"lng":76.372336,"a":1292,"d":"E-Block \u2014 core academic block with classrooms across ground (E-101\u2013E-108) and upper floors (E-201\u2013E-205), labs, and faculty offices.","tg":["Lecture Rooms","Labs","Faculty Offices","WiFi"]},{"id":"b0","n":null,"c":"other","fl":3,"h":11.9,"st":"plain","p":[[-298.9,-262.6],[-300.1,-272.1],[-297.6,-272.4],[-301.0,-297.6],[-303.6,-297.3],[-304.8,-306.5],[-294.5,-307.8],[-294.3,-305.9],[-261.7,-310.2],[-262.7,-317.3],[-242.2,-320.0],[-241.2,-312.9],[-204.7,-317.6],[-205.0,-319.4],[-194.6,-320.8],[-193.5,-312.0],[-195.4,-311.8],[-192.2,-287.4],[-189.9,-287.7],[-188.6,-277.4],[-198.8,-276.1],[-199.1,-278.3],[-212.3,-276.5],[-241.8,-272.7],[-288.7,-266.5],[-288.3,-263.9]],"x":-246.8,"z":-292.8,"lat":30.357098,"lng":76.36363,"a":4544,"hole":[[-285.9,-279.3],[-283.3,-259.0],[-280.7,-259.3],[-288.1,-314.2],[-290.6,-313.9],[-288.0,-293.5],[-307.8,-291.0],[-307.6,-289.0],[-244.7,-297.3],[-245.7,-304.4],[-255.0,-303.2],[-254.0,-296.1],[-187.3,-304.7],[-187.7,-306.6],[-207.6,-303.9],[-210.3,-325.3],[-212.3,-325.1],[-205.1,-270.6],[-202.9,-270.9],[-205.4,-290.4],[-185.9,-292.9],[-186.3,-295.2],[-214.3,-291.4],[-243.7,-287.6],[-305.9,-279.4],[-305.5,-276.9]]},{"id":"amritam","n":"Amritam Hall","c":"residential","fl":4,"h":15.4,"st":"hostel","p":[[-329.7,277.5],[-277.4,279.5],[-278.5,306.8],[-245.0,308.1],[-245.9,330.2],[-241.6,330.3],[-241.9,338.5],[-227.8,339.1],[-228.7,361.1],[-279.3,359.2],[-279.7,371.0],[-300.5,370.2],[-300.0,356.6],[-332.7,355.3],[-330.4,296.7]],"x":-288.6,"z":325.8,"lat":30.351503,"lng":76.363196,"a":6551,"hole":[[-315.3,293.1],[-293.0,293.9],[-294.1,321.2],[-260.6,322.5],[-261.5,344.8],[-257.1,344.9],[-257.4,352.9],[-243.4,353.4],[-243.1,345.5],[-293.8,343.6],[-294.2,355.4],[-285.0,355.8],[-284.5,342.2],[-317.1,340.9],[-315.4,297.3]],"d":"Male residential block (Hostel-B) with laundry, mess and high-speed internet in every wing.","tg":["Mess","WiFi","Laundry","24\u00d77 Security"]},{"id":"agira","n":"Agira Hall","c":"residential","fl":4,"h":15.4,"st":"hostel","p":[[-209.8,274.3],[-167.6,273.5],[-167.6,270.2],[-165.3,270.2],[-165.3,266.3],[-116.8,265.4],[-116.8,262.5],[-106.3,262.3],[-106.0,276.1],[-115.1,276.3],[-115.1,278.7],[-108.9,278.6],[-108.6,293.9],[-114.9,294.0],[-114.8,297.1],[-105.5,296.9],[-105.3,309.1],[-112.6,309.3],[-112.5,311.8],[-102.5,311.7],[-102.3,324.6],[-101.9,345.0],[-130.5,345.5],[-130.5,343.2],[-150.9,343.5],[-150.7,357.4],[-173.5,357.9],[-173.7,346.4],[-178.2,346.5],[-178.1,350.8],[-198.5,351.2],[-198.5,353.5],[-205.3,353.6],[-205.3,351.0],[-208.6,351.0],[-208.7,341.5],[-206.5,341.4],[-206.9,320.3],[-204.0,320.3],[-204.1,317.2],[-208.4,317.3],[-208.6,307.7],[-201.3,307.6],[-201.4,301.9],[-208.3,302.0],[-208.5,288.5],[-204.8,288.4],[-204.8,284.4],[-209.6,284.5]],"x":-156.1,"z":309.7,"lat":30.351649,"lng":76.364575,"a":8208,"hole":[[-194.5,289.0],[-152.6,288.2],[-152.6,285.2],[-150.3,285.2],[-150.3,281.0],[-101.8,280.1],[-101.8,277.2],[-121.0,277.6],[-121.3,261.4],[-130.1,261.6],[-130.1,293.9],[-123.6,293.8],[-123.9,279.1],[-130.4,279.2],[-129.3,312.4],[-120.3,312.2],[-120.5,294.5],[-128.2,294.7],[-126.9,326.9],[-117.3,326.8],[-117.3,324.9],[-117.2,330.3],[-115.5,330.2],[-115.5,328.0],[-166.1,328.7],[-165.9,342.7],[-158.8,342.6],[-159.0,331.1],[-193.5,331.8],[-193.4,336.1],[-213.5,336.5],[-213.5,338.7],[-190.3,338.4],[-190.3,336.0],[-193.8,336.0],[-193.5,355.8],[-191.2,355.7],[-191.6,335.3],[-188.5,335.3],[-189.6,301.9],[-193.7,302.0],[-193.3,322.5],[-186.0,322.4],[-186.7,286.7],[-193.5,286.8],[-193.3,303.1],[-189.8,303.0],[-189.8,269.1],[-194.9,269.2]],"d":"Agira Hall (formerly Hostel-A) \u2014 928-seater boys' hostel with double-seater rooms, 4 elevators, hygienic mess, and 24x7 WiFi.","tg":["Mess","4 Elevators","WiFi","24\u00d77 Security"]},{"id":"fblock","n":"F-Block","c":"academic","fl":2,"h":8.4,"st":"brick","p":[[577.1,39.4],[584.7,30.3],[599.8,42.8],[592.4,51.6],[592.6,54.6],[601.9,62.3],[588.9,77.9],[579.8,70.6],[576.4,70.8],[568.8,79.9],[553.6,67.4],[555.8,64.8],[552.3,61.6],[551.7,52.9],[554.2,49.5],[551.6,47.4],[564.6,31.8],[574.3,39.8]],"x":575.5,"z":55.1,"lat":30.353951,"lng":76.372191,"a":1633,"d":"Academic block for foundational courses and faculty meetings, with large lecture halls.","tg":["Lecture Rooms","Exam Halls","Faculty Offices","WiFi"]},{"id":"ira","n":"Ira Hall","c":"residential","fl":3,"h":11.9,"st":"hostel","p":[[111.2,-36.4],[108.9,-52.6],[107.5,-52.4],[105.5,-66.2],[107.0,-66.4],[104.6,-83.3],[108.0,-83.8],[108.2,-81.9],[137.4,-86.0],[143.9,-86.9],[169.2,-90.5],[169.0,-91.8],[172.9,-92.4],[175.2,-76.1],[176.9,-76.3],[178.9,-62.4],[177.2,-62.2],[179.5,-46.1]],"x":142.2,"z":-63.8,"lat":30.355027,"lng":76.36768,"a":3187,"d":"Ira Hall (formerly Hostel-I) \u2014 436-seat girls' hostel with a 24x7 lift, AC reading-cum-library room, in-house gym, and lounge.","tg":["Mess","24x7 Lift","Reading Room","Gym","WiFi"]},{"id":"prithvi","n":"Prithvi Hall","c":"residential","fl":4,"h":15.4,"st":"hostel","p":[[-527.3,314.9],[-486.0,314.7],[-486.1,309.7],[-478.8,309.7],[-478.8,306.0],[-428.2,305.7],[-428.2,313.7],[-419.8,313.6],[-419.8,309.6],[-410.2,309.5],[-410.1,313.9],[-404.7,313.9],[-404.5,341.5],[-408.1,341.6],[-408.1,346.7],[-418.7,346.8],[-418.6,359.6],[-415.4,359.6],[-415.2,384.5],[-463.9,384.8],[-463.9,394.6],[-463.8,397.6],[-486.6,397.8],[-486.7,385.7],[-515.2,385.9],[-515.1,388.1],[-527.2,388.1],[-527.3,362.0],[-521.1,362.0],[-521.1,356.0],[-525.6,356.0],[-525.6,348.5],[-521.6,348.4],[-521.6,345.6],[-528.1,345.6],[-528.2,327.1],[-522.2,327.0],[-522.2,323.2],[-527.2,323.3]],"x":-468.1,"z":348.2,"lat":30.351301,"lng":76.361327,"a":8963,"hole":[[-512.1,329.8],[-470.7,329.6],[-470.8,324.7],[-463.8,324.7],[-463.8,320.9],[-443.2,320.8],[-443.2,328.9],[-404.8,328.4],[-404.8,324.4],[-424.9,324.7],[-424.8,328.9],[-419.6,328.9],[-419.6,326.9],[-423.1,327.0],[-423.1,331.8],[-433.8,331.9],[-433.5,374.6],[-430.3,374.6],[-430.3,369.6],[-478.9,369.9],[-478.9,394.8],[-479.3,382.7],[-471.7,382.7],[-471.8,370.6],[-530.9,371.0],[-530.8,373.1],[-512.3,373.1],[-512.2,377.0],[-506.1,377.0],[-506.1,341.0],[-510.6,341.0],[-510.6,363.1],[-506.6,363.0],[-506.6,330.6],[-513.2,330.6],[-513.1,341.9],[-507.2,341.8],[-507.2,307.9],[-512.4,308.0]],"d":"Prithvi Hall (formerly Hostel-C) \u2014 boys' hostel (~387-resident capacity) with 2- and 3-seater AC/non-AC rooms, mess, and 24x7 security.","tg":["Mess","WiFi","Laundry","24\u00d77 Security"]},{"id":"b1","n":null,"c":"other","fl":3,"h":11.9,"st":"plain","p":[[-19.7,-354.6],[-6.8,-356.2],[-6.3,-351.9],[7.2,-353.5],[6.0,-363.3],[18.7,-364.9],[19.6,-357.0],[31.0,-358.3],[30.7,-360.6],[40.6,-361.8],[44.7,-328.6],[39.1,-327.9],[39.6,-323.4],[33.9,-322.7],[34.6,-316.7],[-0.0,-312.5],[-0.7,-318.1],[-6.6,-317.3],[-7.1,-321.0],[-12.2,-320.4],[-14.6,-339.9],[-17.9,-339.5]],"x":14.0,"z":-338.1,"lat":30.357507,"lng":76.366345,"a":2396},{"id":"b2","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[-280.0,155.1],[-277.1,161.7],[-273.0,159.2],[-270.0,157.5],[-265.8,156.4],[-263.0,156.3],[-259.9,156.3],[-257.8,156.6],[-258.0,149.2],[-261.5,148.9],[-265.2,148.7],[-269.2,149.1],[-272.1,150.1],[-275.3,151.6],[-278.0,153.5]],"x":-268.7,"z":154.0,"lat":30.353058,"lng":76.363403,"a":167},{"id":"b3","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[605.6,-330.9],[605.3,-333.3],[607.9,-333.7],[608.1,-332.1],[614.9,-333.0],[615.0,-331.8],[621.2,-332.6],[621.8,-328.2],[617.9,-327.7],[618.1,-325.9],[611.5,-325.0],[612.0,-321.4],[607.0,-320.7],[606.8,-322.4]],"x":612.3,"z":-328.2,"lat":30.357418,"lng":76.372574,"a":125},{"id":"auditorium","n":"Auditorium","c":"event","fl":1,"h":4.9,"st":"auditorium","p":[[413.0,261.5],[444.0,256.2],[449.5,287.8],[418.5,293.1]],"x":431.2,"z":274.6,"lat":30.351966,"lng":76.370689,"a":1011,"d":"State-of-the-art hall for convocations, cultural nights, seminars and guest lectures, with advanced acoustics and large-audience seating.","tg":["Stage","Lighting","Seating"]},{"id":"b4","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[89.3,-246.6],[88.7,-250.6],[95.0,-251.5],[95.6,-247.5],[100.7,-248.3],[102.2,-238.6],[85.8,-236.2],[84.8,-243.2],[84.4,-245.9]],"x":93.1,"z":-243.2,"lat":30.356649,"lng":76.367169,"a":188},{"id":"b5","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[-682.9,-169.9],[-684.7,-169.6],[-686.5,-169.9],[-688.0,-170.9],[-689.1,-172.4],[-689.4,-174.2],[-689.1,-176.0],[-688.1,-177.5],[-686.6,-178.6],[-684.8,-178.9],[-683.0,-178.6],[-681.4,-177.6],[-680.4,-176.1],[-680.0,-174.3],[-680.4,-172.5],[-681.4,-170.9]],"x":-684.7,"z":-174.2,"lat":30.356026,"lng":76.359072,"a":68},{"id":"frf","n":"FRF","c":"faculty","fl":3,"h":11.9,"st":"hostel","p":[[-686.6,-19.0],[-675.6,-21.5],[-673.6,-9.1],[-666.1,-11.1],[-667.1,-22.9],[-652.2,-23.4],[-649.2,9.7],[-665.1,10.2],[-666.6,-2.1],[-674.1,-1.1],[-674.1,6.8],[-684.1,7.8]],"x":-666.7,"z":-6.5,"lat":30.354508,"lng":76.359259,"a":890,"d":"Faculty residence block F, in the staff housing precinct.","tg":["Staff Housing","Parking"]},{"id":"hostelH","n":"Vyan Hall (Hostel-H)","c":"residential","fl":4,"h":15.4,"st":"hostel","p":[[-117.7,101.4],[-210.5,108.0],[-193.0,239.8],[-100.5,229.3]],"x":-155.7,"z":169.7,"lat":30.352916,"lng":76.36458,"a":12179,"hole":[[-134.2,121.6],[-189.0,125.5],[-176.6,218.8],[-121.9,212.6]],"d":"Vyan Hall (formerly Hostel-H) \u2014 boys' hostel (~600-student capacity) arranged around a central courtyard with gym access and common rooms.","tg":["Mess","WiFi","Laundry","24\u00d77 Security"]},{"id":"b6","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[524.8,-313.6],[525.3,-310.6],[531.6,-311.7],[531.1,-314.7],[536.0,-315.5],[534.3,-325.6],[517.8,-322.8],[518.4,-319.8],[519.6,-312.7]],"x":527.1,"z":-318.5,"lat":30.35733,"lng":76.371687,"a":190},{"id":"b7","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[424.9,-385.1],[408.3,-383.0],[407.4,-390.4],[410.5,-390.8],[410.4,-392.1],[414.2,-392.6],[414.4,-391.3],[417.1,-391.6],[417.0,-392.9],[420.5,-393.4],[420.7,-392.1],[423.9,-392.5],[424.6,-387.3]],"x":416.1,"z":-388.1,"lat":30.35796,"lng":76.370531,"a":134},{"id":"b8","n":null,"c":"other","fl":2,"h":8.4,"st":"plain","p":[[127.6,-104.8],[128.6,-98.2],[119.8,-97.0],[119.5,-99.0],[115.2,-98.4],[116.6,-88.7],[136.6,-91.5],[137.4,-86.0],[143.9,-86.9],[143.1,-92.7],[163.7,-95.6],[161.7,-109.7]],"x":141.2,"z":-98.4,"lat":30.35534,"lng":76.36767,"a":639},{"id":"b9","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[95.2,-207.1],[95.8,-203.1],[102.2,-204.0],[101.6,-208.0],[106.5,-208.7],[105.0,-218.8],[88.5,-216.4],[89.0,-213.3],[90.0,-206.3]],"x":97.7,"z":-211.6,"lat":30.356364,"lng":76.367217,"a":196},{"id":"gurudwara","n":"Gurudwara","c":"religious","fl":1,"h":4.9,"st":"temple","p":[[-348.7,220.5],[-360.0,229.6],[-369.4,240.4],[-367.4,250.4],[-364.0,253.0],[-358.2,257.6],[-347.6,263.8],[-339.2,258.1],[-326.5,246.4]],"x":-349.3,"z":243.4,"lat":30.352249,"lng":76.362564,"a":1053,"d":"The campus Gurudwara \u2014 a quiet space open to everyone, with regular paath and langar on special days.","tg":["Open to all","Quiet space"]},{"id":"b10","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[170.9,-153.7],[186.4,-154.8],[186.1,-159.5],[195.9,-160.2],[196.4,-154.3],[192.6,-154.1],[193.3,-144.5],[186.3,-144.0],[186.6,-139.8],[181.4,-139.5],[181.1,-143.6],[171.7,-142.9]],"x":183.8,"z":-149.9,"lat":30.355806,"lng":76.368113,"a":306},{"id":"ananta","n":"Ananta Hall","c":"residential","fl":8,"h":29.4,"st":"hostel","p":[[110.4,-18.6],[117.0,30.0],[179.3,21.7],[172.8,-26.8]],"x":144.9,"z":1.6,"lat":30.354436,"lng":76.367708,"a":3081,"d":"Ananta Hall (formerly Hostel-N) \u2014 multi-storey air-conditioned girls' hostel (up to 8 floors, ~500-seat capacity) with elevators, floor lounges, and mess.","tg":["Mess","Elevators","WiFi","Laundry","24\u00d77 Security"]},{"id":"b11","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[181.4,-196.9],[194.2,-198.6],[194.9,-192.9],[182.2,-191.2]],"x":188.2,"z":-194.9,"lat":30.356213,"lng":76.368159,"a":74},{"id":"hostelG","n":"Vasudha Hall - Hostel G","c":"residential","fl":3,"h":11.9,"st":"hostel","p":[[67.1,0.8],[67.8,5.8],[74.4,10.8],[69.5,17.2],[70.0,21.1],[77.2,20.1],[76.9,17.9],[81.2,17.2],[82.3,25.1],[78.7,25.6],[79.0,28.0],[71.3,29.0],[71.6,31.1],[56.8,33.2],[57.2,36.1],[49.3,37.2],[48.9,34.6],[33.5,36.7],[33.3,35.0],[18.7,37.1],[18.4,34.8],[14.6,35.4],[13.5,27.7],[16.7,27.2],[17.0,29.5],[34.1,27.2],[35.5,27.0],[35.8,29.2],[38.8,28.8],[66.7,24.9],[65.1,14.0],[62.9,12.2],[64.6,10.0],[63.4,1.3],[62.9,-1.8],[35.1,2.0],[32.6,2.4],[33.0,4.7],[32.0,4.9],[14.5,7.3],[14.8,9.7],[11.6,10.1],[10.6,2.4],[14.3,1.9],[14.0,-0.4],[28.5,-2.4],[28.3,-4.2],[43.7,-6.3],[43.3,-9.0],[51.2,-10.1],[51.6,-7.3],[66.4,-9.4],[66.7,-7.3],[74.4,-8.4],[74.8,-6.0],[78.5,-6.6],[79.6,1.3],[75.3,1.9],[75.0,-0.3]],"x":49.0,"z":13.7,"lat":30.354326,"lng":76.36671,"a":1212,"d":"Vasudha Hall Block G (Hostel-G) \u2014 234-seat girls' hostel sharing a common lawn and hangout zone with Hostel-E.","tg":["Mess","WiFi","Laundry","24\u00d77 Security"]},{"id":"vyom","n":"Vyom Hall","c":"residential","fl":8,"h":29.4,"st":"tower","p":[[-399.6,365.2],[-398.1,294.8],[-365.8,297.2],[-332.2,296.9],[-323.1,358.2],[-368.2,371.1]],"x":-363.9,"z":332.3,"lat":30.351445,"lng":76.362411,"a":4989,"hole":[[-384.3,352.8],[-383.4,310.9],[-366.3,312.2],[-345.1,312.0],[-339.9,347.4],[-368.9,355.7]],"d":"Vyom Hall (formerly Hostel-O) \u2014 928-seater boys' hostel with double-seater rooms, 4 elevators, RO water coolers, and laundry.","tg":["Mess","4 Elevators","WiFi","24\u00d77 Security"]},{"id":"b12","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[519.7,-344.6],[519.4,-346.9],[525.7,-347.8],[526.0,-345.5],[531.2,-346.2],[532.6,-336.6],[516.2,-334.2],[515.9,-336.5],[514.8,-343.9]],"x":523.6,"z":-340.7,"lat":30.357531,"lng":76.371651,"a":177},{"id":"b13","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[309.7,-362.6],[330.2,-365.2],[329.1,-373.7],[325.1,-373.2],[324.8,-375.0],[320.5,-374.4],[320.7,-372.7],[317.8,-372.3],[317.6,-374.1],[313.0,-373.5],[313.2,-371.8],[308.6,-371.2]],"x":319.3,"z":-368.6,"lat":30.357784,"lng":76.369524,"a":194},{"id":"b14","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[85.5,-202.9],[86.1,-198.9],[79.8,-197.9],[79.2,-201.9],[74.0,-201.2],[72.6,-210.9],[89.0,-213.3],[90.0,-206.3],[90.4,-203.6]],"x":81.6,"z":-206.3,"lat":30.356316,"lng":76.36705,"a":188},{"id":"b15","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[267.1,-292.0],[274.7,-282.2],[282.2,-287.9],[277.6,-293.9],[279.3,-295.2],[276.3,-299.1]],"x":274.8,"z":-290.5,"lat":30.357077,"lng":76.369061,"a":129},{"id":"b16","n":null,"c":"other","fl":2,"h":8.4,"st":"plain","p":[[-589.4,-256.0],[-545.5,-262.6],[-543.5,-249.7],[-587.4,-243.1]],"x":-566.4,"z":-252.8,"lat":30.356737,"lng":76.360303,"a":580},{"id":"b17","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[350.3,-219.4],[358.0,-228.0],[358.8,-227.2],[362.7,-231.6],[361.1,-233.1],[363.2,-235.4],[354.3,-243.3],[340.5,-228.1]],"x":352.3,"z":-231.3,"lat":30.356542,"lng":76.369868,"a":270},{"id":"b18","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[-141.9,-210.6],[-140.6,-201.6],[-120.6,-204.5],[-121.9,-213.4]],"x":-131.3,"z":-207.5,"lat":30.356327,"lng":76.364833,"a":183},{"id":"gblock","n":"G Block","c":"academic","fl":3,"h":11.9,"st":"brick","p":[[254.6,69.0],[331.6,59.0],[333.1,70.9],[312.9,73.6],[315.1,90.7],[338.2,87.7],[339.4,96.9],[332.6,97.8],[334.1,108.9],[316.2,111.2],[317.4,120.4],[320.7,120.0],[322.8,136.5],[298.3,139.7],[296.2,123.3],[309.4,121.6],[307.8,109.3],[259.9,115.6],[257.6,98.2],[284.2,94.7],[285.4,103.6],[289.9,103.0],[288.7,94.0],[304.8,92.0],[302.4,73.7],[281.5,76.4],[282.4,82.7],[256.9,86.0]],"x":298.6,"z":94.7,"lat":30.353593,"lng":76.369308,"a":3113,"d":"G Block \u2014 houses the Schools of Mathematics and Chemistry/Biochemistry, computational labs, lecture rooms (G-1xx/G-2xx), and the Thapar Institute Counselling Cell (TICC, Rooms 104\u2013105).","tg":["Science Labs","Lecture Rooms","TICC (104-105)","WiFi"]},{"id":"b19","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[511.0,108.7],[515.1,139.3],[526.1,137.8],[521.9,107.2]],"x":518.5,"z":123.3,"lat":30.353335,"lng":76.371598,"a":340},{"id":"b20","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[602.0,-352.1],[601.7,-354.5],[604.6,-355.0],[604.8,-353.7],[607.9,-354.1],[608.2,-352.4],[614.2,-353.2],[614.4,-351.6],[617.6,-352.0],[618.3,-346.9],[612.3,-346.1],[612.4,-345.0],[605.8,-344.1],[606.0,-342.8],[603.4,-342.4],[603.0,-345.2]],"x":609.0,"z":-349.0,"lat":30.357607,"lng":76.37254,"a":128},{"id":"vahni","n":"Vahni Hall","c":"residential","fl":8,"h":29.4,"st":"tower","p":[[93.3,301.9],[94.8,231.5],[127.0,233.8],[160.7,233.5],[169.8,294.8],[159.9,296.8],[142.1,300.4],[128.2,303.3],[124.3,304.1],[102.6,302.5]],"x":128.9,"z":268.0,"lat":30.352027,"lng":76.367542,"a":4846,"hole":[[108.6,287.9],[109.5,247.6],[126.5,248.8],[147.8,248.6],[152.9,282.9],[156.9,282.1],[139.1,285.7],[125.2,288.6],[123.3,289.0],[103.6,287.5]],"d":"Vahni Hall (formerly Hostel-Q) \u2014 928-seater multi-storey air-conditioned girls' hostel with double-seater rooms and 4 elevators.","tg":["Mess","4 Elevators","WiFi","24\u00d77 Security"]},{"id":"guest","n":"Guest House","c":"service","fl":2,"h":8.4,"st":"plain","p":[[288.4,294.2],[321.3,289.2],[316.2,256.0],[308.6,257.1],[309.6,263.6],[284.3,267.4]],"x":303.3,"z":277.3,"lat":30.351942,"lng":76.369358,"a":952,"d":"Institute guest house for visiting faculty, examiners, recruiters and parents.","tg":["Guest Rooms","Visiting Faculty","Open to all"]},{"id":"ambaram","n":"Ambaram Hall","c":"residential","fl":2,"h":8.4,"st":"hostel","p":[[-187.8,-331.5],[-312.7,-317.6],[-303.4,-254.2],[-183.2,-275.6]],"x":-248.2,"z":-294.7,"lat":30.357115,"lng":76.363617,"a":7441,"hole":[[-201.5,-314.9],[-295.6,-304.4],[-290.8,-271.7],[-199.3,-288.0]],"d":"Ambaram Hall (formerly Hostel-K) \u2014 two-storey boys' residence across two blocks (~600-student capacity) with mess, laundry, and WiFi.","tg":["Mess","WiFi","Laundry","24\u00d77 Security"]},{"id":"b21","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[180.0,70.1],[180.8,78.2],[183.3,78.0],[187.2,77.6],[195.1,76.9],[194.6,71.4],[192.1,71.7],[191.7,67.3],[186.4,67.8],[186.6,69.5]],"x":187.4,"z":73.3,"lat":30.353787,"lng":76.368151,"a":119},{"id":"fra","n":"Faculty Residential Complex A","c":"faculty","fl":6,"h":22.4,"st":"tower","p":[[-590.5,121.8],[-590.2,123.6],[-596.1,124.5],[-595.9,126.3],[-600.8,127.0],[-601.4,123.4],[-604.6,123.8],[-606.1,113.3],[-602.9,112.8],[-603.6,108.0],[-598.6,107.3],[-598.3,109.3],[-592.3,108.5],[-591.9,111.3],[-583.7,110.1],[-584.1,107.4],[-577.8,106.5],[-578.1,104.7],[-573.3,104.0],[-572.7,108.6],[-569.1,108.1],[-567.6,118.6],[-570.9,119.1],[-570.4,122.8],[-575.1,123.5],[-575.4,121.6],[-582.0,122.5],[-582.3,120.7]],"x":-587.0,"z":115.6,"lat":30.353404,"lng":76.36009,"a":539,"d":"Six-storey faculty housing tower in the residential quarter on the western side of campus.","tg":["Staff Housing","Parking"]},{"id":"b22","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[-114.9,-214.3],[-113.6,-205.4],[-93.6,-208.2],[-94.9,-217.2]],"x":-104.2,"z":-211.3,"lat":30.356361,"lng":76.365115,"a":183},{"id":"b23","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[415.1,-320.5],[419.1,-316.7],[415.0,-312.5],[421.0,-306.7],[423.7,-309.5],[425.0,-308.2],[423.0,-306.2],[424.6,-304.6],[419.3,-299.1],[417.6,-300.7],[414.0,-297.0],[408.7,-302.0],[410.3,-303.6],[404.2,-309.5],[407.5,-312.9],[405.5,-314.8],[411.2,-320.7],[413.3,-318.7]],"x":413.9,"z":-308.7,"lat":30.357242,"lng":76.370509,"a":249},{"id":"oat","n":"OAT Open Air Theatre","c":"event","fl":1,"h":4.9,"st":"oat","p":[[-393.2,-8.7],[-371.8,-26.7],[-357.3,-32.6],[-331.0,-19.0],[-321.8,-3.3],[-316.7,33.6],[-322.1,48.6],[-326.3,47.3],[-322.5,38.1],[-340.6,32.7],[-344.1,39.0],[-350.1,36.3],[-345.4,27.3],[-350.3,24.6],[-356.8,34.9],[-367.4,27.4],[-377.3,19.0],[-370.2,12.1],[-374.1,8.4],[-381.4,15.0],[-396.1,-6.7]],"x":-351.9,"z":3.8,"lat":30.354416,"lng":76.362537,"a":3594,"d":"The Open Air Theatre \u2014 where the fests happen. Cultural nights, live music, movie screenings and society auditions under open sky.","tg":["Stage","Lighting","Seating"]},{"id":"b24","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[385.5,-262.3],[394.8,-255.4],[402.5,-265.6],[395.1,-271.1],[393.7,-269.3],[391.8,-270.7]],"x":394.0,"z":-263.7,"lat":30.356835,"lng":76.370302,"a":142},{"id":"tslas","n":"Thapar School of Liberal Art and Sciences","c":"academic","fl":3,"h":11.9,"st":"glass","p":[[521.2,-175.4],[538.6,-177.8],[605.6,-188.3],[621.3,-190.5],[617.6,-217.6],[568.4,-209.2],[564.2,-243.9],[568.0,-245.2],[569.7,-237.7],[611.1,-243.6],[609.9,-261.0],[567.2,-254.7],[566.7,-248.9],[561.6,-247.5],[560.5,-259.8],[567.4,-261.3],[563.2,-294.7],[528.8,-289.0],[537.1,-259.3],[556.2,-259.0],[557.4,-242.5],[547.2,-240.3],[547.1,-242.3],[550.6,-242.5],[548.8,-257.4],[532.0,-254.9],[535.2,-240.0],[528.6,-239.6],[529.2,-234.2],[515.3,-231.4],[518.9,-215.4],[538.7,-217.4],[536.9,-234.5],[560.1,-237.0],[564.3,-208.6],[517.4,-202.8]],"x":563.1,"z":-225.9,"lat":30.356493,"lng":76.372062,"a":5577,"hole":[[534.0,-192.3],[536.4,-192.6],[603.4,-203.1],[604.4,-203.3],[604.8,-200.2],[555.4,-191.8],[547.8,-254.2],[578.9,-264.8],[581.3,-254.5],[595.2,-256.5],[596.1,-243.8],[581.1,-241.6],[580.7,-237.2],[548.3,-228.3],[544.4,-271.6],[550.8,-273.0],[550.3,-277.4],[547.7,-276.9],[548.5,-274.1],[570.2,-273.8],[573.3,-230.6],[533.1,-221.9],[531.4,-256.4],[533.8,-256.6],[535.8,-240.3],[550.0,-242.4],[553.5,-226.1],[545.2,-225.6],[545.6,-222.2],[533.3,-219.7],[530.6,-231.7],[522.2,-230.8],[520.4,-247.8],[572.8,-253.5],[581.4,-195.6],[534.3,-189.8]],"d":"TSLAS offers BA, BSc, BBA, B.Com and PhD programmes with a strong emphasis on interdisciplinary study \u2014 the non-engineering heart of campus.","tg":["Lecture Rooms","Labs","Faculty Offices","WiFi"]},{"id":"streat","n":"Streat Cafe","c":"dining","fl":1,"h":4.9,"st":"foodcourt","p":[[428.2,196.2],[438.0,204.4],[450.7,202.9],[448.2,182.4],[442.8,183.1]],"x":441.5,"z":194.6,"lat":30.35269,"lng":76.370796,"a":312,"d":"Popular canteen with rotating meals, beverages and snacks \u2014 an everyday lunch spot between classes.","tg":["Cafe","Snacks & Beverages","Seating"]},{"id":"deans","n":"Dean's Office","c":"admin","fl":2,"h":8.4,"st":"plain","p":[[367.2,-111.7],[383.2,-70.2],[485.8,-85.6],[483.8,-102.8],[479.7,-102.1]],"x":421.9,"z":-92.3,"lat":30.355284,"lng":76.370592,"a":3183,"d":"Offices of the Deans of Academic Affairs, Student Affairs and Research \u2014 where most approvals, registrations and student petitions are processed.","tg":["Offices","Meeting Rooms"]},{"id":"b25","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[481.4,-341.3],[480.8,-345.3],[487.1,-346.2],[487.7,-342.2],[492.8,-342.9],[494.2,-333.2],[477.8,-330.9],[476.8,-337.9],[476.5,-340.6]],"x":485.2,"z":-337.8,"lat":30.357505,"lng":76.371251,"a":188},{"id":"b26","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[362.9,-409.6],[379.5,-411.3],[380.1,-406.1],[380.3,-403.9],[377.1,-403.6],[377.3,-402.3],[373.4,-401.9],[373.3,-403.2],[370.5,-402.9],[370.7,-401.6],[367.1,-401.2],[367.0,-402.5],[363.7,-402.2]],"x":371.6,"z":-406.4,"lat":30.358126,"lng":76.370069,"a":134},{"id":"b27","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[10.3,-237.6],[9.7,-241.5],[16.0,-242.5],[16.6,-238.5],[21.7,-239.2],[23.2,-229.5],[6.8,-227.2],[5.7,-234.2],[5.4,-236.8]],"x":14.1,"z":-234.1,"lat":30.356567,"lng":76.366347,"a":188},{"id":"b28","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[337.6,-299.1],[346.8,-292.2],[354.5,-302.5],[347.1,-308.0],[345.8,-306.1],[343.9,-307.5]],"x":346.1,"z":-300.5,"lat":30.357168,"lng":76.369803,"a":142},{"id":"b29","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[-107.5,-123.7],[-106.5,-117.0],[-100.3,-117.9],[-100.1,-116.6],[-95.7,-117.3],[-95.8,-118.6],[-90.1,-119.4],[-91.1,-126.1],[-96.9,-125.3],[-96.6,-123.8],[-101.1,-123.2],[-101.3,-124.6]],"x":-98.7,"z":-121.2,"lat":30.355546,"lng":76.365172,"a":112},{"id":"b30","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[545.6,-341.5],[546.3,-336.6],[547.3,-336.8],[547.6,-334.8],[552.4,-335.5],[552.2,-336.4],[559.4,-337.5],[559.6,-336.1],[562.7,-336.5],[562.4,-338.5],[561.0,-346.9],[560.7,-349.0],[558.1,-348.6],[558.3,-347.2],[555.1,-346.7],[555.4,-344.9],[548.5,-343.9],[548.8,-342.0]],"x":554.8,"z":-341.0,"lat":30.357533,"lng":76.371975,"a":144},{"id":"b31","n":null,"c":"other","fl":2,"h":8.4,"st":"plain","p":[[502.2,54.8],[506.4,89.9],[518.8,88.4],[514.6,53.3]],"x":510.5,"z":71.6,"lat":30.353802,"lng":76.371514,"a":443},{"id":"b32","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[-362.8,137.5],[-347.4,135.5],[-346.4,142.7],[-349.9,143.2],[-348.0,157.5],[-356.6,158.6],[-358.6,144.1],[-361.8,144.5]],"x":-353.9,"z":145.8,"lat":30.353132,"lng":76.362516,"a":237},{"id":"library","n":"Nava Nalanda Library","c":"academic","fl":5,"h":18.9,"st":"library","p":[[311.6,32.2],[310.7,24.3],[306.8,10.5],[369.5,-16.6],[390.7,-7.9],[394.3,22.3]],"x":353.7,"z":10.1,"lat":30.354359,"lng":76.369882,"a":2769,"d":"Nava Nalanda Central Library \u2014 5-storey iconic central library with Circulation/OPAC on the ground floor, open-access book stacks, quiet reading zones, group discussion rooms, and 24x7 exam-season access.","tg":["Reading Halls","Book Stacks","Digital Library","Discussion Rooms","WiFi"]},{"id":"b33","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[502.9,-344.5],[502.5,-347.0],[508.8,-347.9],[509.2,-345.4],[514.4,-346.1],[514.8,-343.9],[515.9,-336.5],[499.4,-334.1],[498.0,-343.8]],"x":506.8,"z":-340.7,"lat":30.357531,"lng":76.371476,"a":179},{"id":"b34","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[565.4,-317.2],[565.8,-314.8],[562.8,-314.3],[562.6,-315.6],[559.5,-315.1],[559.2,-316.8],[553.2,-315.9],[552.9,-317.5],[549.8,-316.9],[548.9,-322.0],[554.9,-323.0],[554.8,-324.1],[561.4,-325.1],[561.1,-326.5],[563.8,-326.9],[564.2,-324.1]],"x":558.3,"z":-320.1,"lat":30.357345,"lng":76.372012,"a":128},{"id":"b35","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[532.1,186.5],[528.4,157.1],[515.7,158.7],[519.4,188.0]],"x":523.9,"z":172.6,"lat":30.352889,"lng":76.371654,"a":378},{"id":"b36","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[0.5,-233.4],[-0.1,-237.4],[-6.4,-236.5],[-5.8,-232.5],[-10.8,-231.8],[-9.3,-221.7],[7.2,-224.1],[6.8,-227.2],[5.7,-234.2]],"x":-1.9,"z":-228.9,"lat":30.35652,"lng":76.36618,"a":196},{"id":"b37","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[419.6,-251.9],[428.1,-245.8],[420.6,-235.5],[412.1,-241.7]],"x":420.1,"z":-243.7,"lat":30.356654,"lng":76.370573,"a":134},{"id":"mandir","n":"Shiv Mandir","c":"religious","fl":1,"h":4.9,"st":"temple","p":[[-346.8,211.8],[-322.5,200.4],[-316.7,225.1],[-332.9,230.8],[-338.1,222.6]],"x":-329.8,"z":216.1,"lat":30.352496,"lng":76.362767,"a":518,"d":"Small temple on campus, used daily by students and staff and busy during festivals.","tg":["Open to all","Quiet space"]},{"id":"b38","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[-84.5,-126.9],[-83.5,-120.2],[-77.3,-121.1],[-77.1,-119.8],[-72.7,-120.5],[-72.9,-121.7],[-67.1,-122.6],[-68.1,-129.3],[-73.9,-128.5],[-73.6,-127.0],[-78.1,-126.4],[-78.3,-127.8]],"x":-75.7,"z":-124.4,"lat":30.355575,"lng":76.365412,"a":112},{"id":"hD","n":"Anantam Hall - Block D","c":"residential","fl":8,"h":29.4,"st":"tower","p":[[-564.8,206.8],[-515.2,200.5],[-513.9,210.8],[-512.0,226.1],[-521.0,235.6],[-562.6,225.9],[-563.3,220.0]],"x":-536.5,"z":217.3,"lat":30.352485,"lng":76.360615,"a":1368,"d":"Eight-storey student residence tower \u2014 the tallest occupied buildings on campus.","tg":["Mess","WiFi","Laundry","24\u00d77 Security"]},{"id":"b39","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[270.1,-167.0],[280.3,-172.1],[280.9,-171.0],[286.0,-173.5],[285.5,-174.4],[288.7,-176.1],[282.8,-187.8],[264.2,-178.5]],"x":276.6,"z":-177.3,"lat":30.356053,"lng":76.36908,"a":276},{"id":"b40","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[79.5,-242.5],[78.9,-246.5],[72.6,-245.5],[73.2,-241.5],[68.3,-240.8],[69.7,-230.7],[86.2,-233.1],[85.8,-236.2],[84.8,-243.2]],"x":77.1,"z":-237.9,"lat":30.356601,"lng":76.367003,"a":196},{"id":"b41","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[394.2,-341.7],[398.1,-337.8],[394.0,-333.6],[400.0,-327.8],[402.7,-330.6],[404.1,-329.3],[402.1,-327.3],[403.7,-325.7],[398.4,-320.2],[396.7,-321.8],[393.0,-318.1],[387.8,-323.1],[389.4,-324.7],[383.2,-330.6],[386.5,-334.0],[384.5,-335.9],[390.3,-341.8],[392.4,-339.8]],"x":392.9,"z":-329.8,"lat":30.357433,"lng":76.37029,"a":249},{"id":"b42","n":null,"c":"other","fl":2,"h":8.4,"st":"plain","p":[[488.6,53.6],[498.1,52.4],[497.7,49.5],[501.6,49.0],[502.2,54.8],[514.6,53.3],[538.8,50.3],[536.4,31.1],[493.8,36.3],[495.1,46.8],[487.8,47.6]],"x":515.6,"z":43.4,"lat":30.354058,"lng":76.371568,"a":848},{"id":"b43","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[-267.4,188.4],[-256.8,187.7],[-256.4,192.7],[-267.0,193.4]],"x":-261.9,"z":190.6,"lat":30.352727,"lng":76.363474,"a":54},{"id":"b44","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[420.4,-415.9],[437.0,-417.7],[437.8,-410.4],[434.6,-410.1],[434.7,-408.8],[430.9,-408.4],[430.7,-409.7],[428.0,-409.4],[428.1,-408.1],[424.6,-407.7],[424.5,-409.0],[421.2,-408.7],[421.0,-410.5]],"x":429.1,"z":-412.9,"lat":30.358184,"lng":76.370668,"a":132},{"id":"frd","n":"FRD","c":"faculty","fl":3,"h":11.9,"st":"hostel","p":[[-624.0,-24.9],[-613.0,-27.4],[-611.0,-15.0],[-603.5,-17.0],[-604.5,-28.9],[-589.6,-29.4],[-586.6,3.8],[-602.5,4.3],[-604.0,-8.1],[-611.5,-7.1],[-611.5,0.8],[-621.5,1.8]],"x":-604.1,"z":-12.4,"lat":30.354562,"lng":76.359912,"a":890,"d":"Faculty residence block D, in the staff housing precinct.","tg":["Staff Housing","Parking"]},{"id":"b45","n":null,"c":"other","fl":2,"h":8.4,"st":"plain","p":[[-611.5,-262.0],[-599.0,-263.9],[-592.2,-219.6],[-604.7,-217.7]],"x":-601.8,"z":-240.8,"lat":30.356628,"lng":76.359935,"a":568},{"id":"b46","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[476.5,135.7],[475.1,127.0],[468.8,128.0],[467.6,120.3],[475.7,119.0],[476.4,123.0],[480.2,122.4],[481.4,129.8],[483.2,129.5],[484.0,134.5]],"x":476.0,"z":126.9,"lat":30.353302,"lng":76.371155,"a":139},{"id":"b47","n":null,"c":"other","fl":2,"h":8.4,"st":"plain","p":[[140.7,-228.6],[143.5,-197.3],[192.1,-201.6],[190.6,-218.6],[156.2,-215.5],[154.9,-229.9]],"x":163.4,"z":-210.7,"lat":30.356356,"lng":76.367901,"a":1037},{"id":"b48","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[403.6,-416.0],[420.2,-417.8],[420.4,-415.9],[421.0,-410.5],[417.8,-410.1],[417.9,-408.8],[414.0,-408.3],[413.9,-409.6],[411.2,-409.4],[411.3,-408.1],[407.8,-407.7],[407.6,-409.0],[404.4,-408.7]],"x":412.3,"z":-412.9,"lat":30.358184,"lng":76.370493,"a":134},{"id":"b49","n":null,"c":"other","fl":2,"h":8.4,"st":"plain","p":[[166.9,101.1],[198.1,97.6],[197.5,92.3],[195.8,92.5],[195.4,89.0],[197.3,88.8],[196.5,81.2],[190.5,81.9],[188.2,82.1],[188.6,86.2],[168.3,88.4],[168.3,87.8],[166.3,88.0],[166.5,90.1],[163.5,90.4],[164.3,97.7],[166.4,97.4]],"x":181.8,"z":92.5,"lat":30.353614,"lng":76.368093,"a":434},{"id":"frc","n":"Faculty Residential Complex C","c":"faculty","fl":8,"h":29.4,"st":"tower","p":[[-600.0,62.7],[-599.7,64.5],[-605.6,65.3],[-605.4,67.1],[-610.3,67.8],[-610.9,64.2],[-614.1,64.7],[-615.7,54.2],[-612.4,53.7],[-613.1,48.9],[-608.2,48.2],[-607.9,50.2],[-601.9,49.3],[-601.4,52.2],[-593.2,51.0],[-593.6,48.3],[-587.3,47.4],[-587.6,45.6],[-582.8,44.9],[-582.2,49.4],[-578.6,48.9],[-577.1,59.5],[-580.4,59.9],[-579.9,63.7],[-584.6,64.3],[-584.9,62.5],[-591.5,63.4],[-591.8,61.5]],"x":-596.5,"z":56.5,"lat":30.353939,"lng":76.359991,"a":539,"d":"Eight-storey faculty housing tower, the tallest of the staff residences.","tg":["Staff Housing","Parking"]},{"id":"b50","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[-34.9,-254.1],[-43.9,-252.7],[-40.8,-232.9],[-31.8,-234.2]],"x":-37.8,"z":-243.5,"lat":30.356652,"lng":76.365806,"a":183},{"id":"anantam","n":"Anantam Hall","c":"residential","fl":8,"h":29.4,"st":"hostel","p":[[-594.9,159.5],[-452.1,142.4],[-435.3,271.8],[-576.7,294.4]],"x":-515.3,"z":217.0,"lat":30.352487,"lng":76.360836,"a":19117,"hole":[[-573.5,176.1],[-468.5,163.5],[-456.5,256.0],[-560.5,272.6]],"d":"Anantam Hall (formerly Hostel-M) \u2014 8-storey boys' hostel complex across 4 towers (~1,148-student capacity) with AC/non-AC rooms, elevators, mess, and recreation lounges.","tg":["Mess","Elevators","WiFi","Laundry","24\u00d77 Security"]},{"id":"cos","n":"Cos Complex","c":"service","fl":2,"h":8.4,"st":"shops","p":[[-393.2,-8.7],[-397.0,-15.2],[-403.8,-15.4],[-412.8,-9.4],[-399.6,10.8],[-385.5,27.8],[-374.4,38.0],[-364.3,46.3],[-354.3,52.0],[-344.4,57.3],[-326.3,63.0],[-322.1,48.6],[-326.3,47.3],[-322.5,38.1],[-340.6,32.7],[-344.1,39.0],[-350.1,36.3],[-345.4,27.3],[-350.3,24.6],[-356.8,34.9],[-367.4,27.4],[-377.3,19.0],[-370.2,12.1],[-374.1,8.4],[-381.4,15.0],[-396.1,-6.7]],"x":-365.1,"z":29.0,"lat":30.354187,"lng":76.362399,"a":1829,"d":"The campus convenience hub: stationery, salon, ATM, printouts, a supermarket and a row of food outlets. The default 'I need something right now' stop.","tg":["Shops","ATMs","Food Outlets","Society Rooms"]},{"id":"b51","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[360.2,216.9],[357.4,197.2],[363.7,196.3],[366.5,216.1]],"x":362.0,"z":206.6,"lat":30.352581,"lng":76.369968,"a":128},{"id":"b52","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[606.1,-234.6],[604.7,-242.6],[611.1,-243.6],[612.5,-235.7]],"x":608.6,"z":-239.1,"lat":30.356613,"lng":76.372536,"a":53},{"id":"b53","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[283.5,-304.6],[291.1,-294.7],[298.6,-300.5],[294.0,-306.5],[295.7,-307.8],[292.8,-311.7]],"x":291.2,"z":-303.1,"lat":30.357191,"lng":76.369232,"a":129},{"id":"b54","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[471.6,-337.2],[471.0,-341.2],[464.7,-340.3],[465.3,-336.3],[460.3,-335.6],[461.8,-325.5],[478.3,-327.8],[477.8,-330.9],[476.8,-337.9]],"x":469.1,"z":-332.6,"lat":30.357458,"lng":76.371084,"a":196},{"id":"b55","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[199.1,-349.0],[219.5,-351.6],[218.4,-360.2],[214.4,-359.7],[214.2,-361.4],[209.9,-360.9],[210.1,-359.1],[207.2,-358.8],[206.9,-360.5],[202.3,-359.9],[202.6,-358.2],[198.0,-357.6]],"x":208.7,"z":-355.0,"lat":30.357661,"lng":76.368373,"a":194},{"id":"b56","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[40.2,-238.0],[39.6,-242.0],[33.2,-241.1],[33.8,-237.1],[28.9,-236.4],[30.4,-226.3],[46.9,-228.7],[46.4,-231.8],[45.4,-238.8]],"x":37.7,"z":-233.5,"lat":30.356561,"lng":76.366593,"a":196},{"id":"b57","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[237.9,-266.9],[245.5,-257.0],[253.1,-262.8],[248.4,-268.7],[250.2,-270.1],[247.2,-273.9]],"x":245.7,"z":-265.3,"lat":30.35685,"lng":76.368758,"a":129},{"id":"b58","n":null,"c":"other","fl":2,"h":8.4,"st":"plain","p":[[392.5,76.1],[395.2,94.2],[414.3,91.4],[420.4,90.5],[417.7,72.4]],"x":406.5,"z":83.3,"lat":30.353697,"lng":76.370431,"a":466},{"id":"b59","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[-50.5,-223.4],[-49.3,-214.5],[-29.2,-217.3],[-30.5,-226.3]],"x":-39.9,"z":-220.4,"lat":30.356443,"lng":76.365785,"a":183},{"id":"vasudha","n":"Vasudha Hall","c":"residential","fl":5,"h":18.9,"st":"hostel","p":[[-7.2,-109.3],[88.1,-115.5],[109.1,54.1],[16.8,66.8]],"x":51.4,"z":-26.3,"lat":30.354688,"lng":76.366735,"a":16419,"hole":[[14.4,-91.7],[71.4,-95.4],[87.9,37.8],[33.1,45.4]],"d":"Girls' hostel with secure accommodation and full residential facilities including mess and WiFi.","tg":["Mess","WiFi","Laundry","24\u00d77 Security"]},{"id":"b60","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[605.6,-330.9],[603.6,-330.6],[603.7,-329.4],[601.2,-329.1],[601.4,-327.6],[597.3,-327.1],[597.2,-328.4],[594.3,-328.0],[594.5,-326.4],[587.9,-325.5],[588.6,-320.4],[592.2,-320.9],[592.5,-318.8],[598.8,-319.6],[599.0,-318.0],[602.8,-318.5],[603.0,-317.2],[605.8,-317.6],[605.2,-322.2],[606.8,-322.4]],"x":598.6,"z":-323.5,"lat":30.357376,"lng":76.372431,"a":154},{"id":"hblock","n":"H-Block","c":"academic","fl":4,"h":15.4,"st":"modern","p":[[614.9,104.3],[641.1,91.8],[669.6,149.5],[642.8,161.1]],"x":642.1,"z":126.7,"lat":30.353304,"lng":76.372885,"a":1859,"d":"One of the newer academic blocks, built alongside the TAN complex. Research space, seminar rooms and postgraduate studies for the core electrical branches.","tg":["Lecture Rooms","Research Labs","Seminar Rooms","WiFi"]},{"id":"tejas","n":"Tejas Hall","c":"residential","fl":7,"h":25.9,"st":"tower","p":[[-259.4,136.7],[-260.9,137.5],[-264.2,131.4],[-262.6,130.6],[-265.9,124.5],[-261.0,121.8],[-260.3,123.1],[-251.3,118.3],[-250.9,119.0],[-244.6,115.5],[-240.6,122.8],[-245.9,125.6],[-245.0,127.3],[-254.2,132.3],[-248.9,142.3],[-239.4,138.2],[-238.6,140.3],[-233.0,137.4],[-230.6,144.9],[-235.7,147.0],[-235.2,148.6],[-245.1,153.2],[-241.3,162.1],[-230.3,159.5],[-229.9,161.0],[-224.7,159.6],[-222.8,168.6],[-228.7,170.2],[-228.5,171.4],[-238.3,172.6],[-237.8,176.8],[-237.2,182.5],[-226.6,181.8],[-226.5,183.2],[-221.3,182.7],[-220.7,192.2],[-226.1,192.2],[-226.1,193.6],[-236.7,193.9],[-236.7,202.6],[-227.7,202.9],[-227.9,205.1],[-221.4,205.1],[-221.9,214.0],[-228.2,213.7],[-228.1,214.8],[-238.2,214.3],[-239.3,223.3],[-230.4,225.7],[-230.9,227.2],[-225.3,228.9],[-227.2,237.4],[-233.6,235.9],[-234.2,237.4],[-244.3,234.7],[-245.0,236.4],[-251.5,234.8],[-249.2,227.9],[-252.3,227.0],[-250.4,219.8],[-247.3,220.7],[-245.6,202.7],[-245.5,198.0],[-245.4,188.2],[-245.7,183.9],[-250.7,184.2],[-251.5,173.3],[-256.0,173.6],[-256.1,174.0],[-257.8,176.8],[-260.6,178.7],[-263.8,179.4],[-267.0,178.9],[-269.8,177.1],[-271.6,174.6],[-281.0,175.1],[-280.2,186.0],[-284.6,186.1],[-283.2,196.4],[-276.1,214.4],[-272.9,222.5],[-270.7,222.0],[-268.5,228.2],[-269.9,229.1],[-266.1,234.8],[-271.1,237.6],[-272.3,236.0],[-280.9,241.4],[-281.4,240.2],[-288.1,244.0],[-291.3,236.3],[-286.5,233.6],[-287.2,232.0],[-278.0,227.1],[-283.1,217.0],[-292.7,221.0],[-293.5,219.2],[-298.9,221.4],[-301.8,214.4],[-296.3,212.1],[-297.0,210.4],[-286.8,206.3],[-288.0,203.4],[-290.5,197.2],[-293.2,197.7],[-301.6,199.6],[-302.0,198.1],[-307.2,199.4],[-309.0,190.4],[-306.4,189.7],[-303.1,188.9],[-303.3,187.7],[-293.9,185.4],[-294.5,176.7],[-297.0,176.9],[-305.1,177.3],[-305.2,175.9],[-310.4,176.3],[-310.9,166.8],[-305.4,166.8],[-305.4,165.5],[-294.8,165.2],[-294.7,156.6],[-303.8,156.1],[-303.5,154.0],[-310.0,153.9],[-309.4,145.1],[-303.1,145.4],[-303.2,144.3],[-293.1,144.9],[-291.9,135.9],[-300.7,133.4],[-300.3,131.8],[-306.1,130.2],[-303.6,121.6],[-297.4,123.3],[-297.0,121.7],[-286.7,124.6],[-286.2,122.8],[-279.8,124.6],[-281.7,131.5],[-278.8,132.3],[-280.9,139.5],[-284.0,138.6],[-285.9,156.5],[-286.0,161.2],[-286.2,171.1],[-272.3,170.3],[-271.9,168.0],[-270.1,165.2],[-267.4,163.3],[-264.2,162.6],[-260.9,163.1],[-258.1,164.9],[-256.2,167.6],[-255.8,169.4],[-247.8,169.0],[-248.7,162.9],[-255.9,145.0]],"x":-265.9,"z":179.0,"lat":30.352831,"lng":76.363432,"a":4377,"d":"Tejas Hall (formerly Hostel-J) \u2014 multi-storey twin-tower boys' hostel (1,170-student capacity across 78 clusters) with single-seater rooms and 4 elevators.","tg":["Mess","4 Elevators","WiFi","24\u00d77 Security"]},{"id":"b61","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[584.7,-349.4],[585.3,-345.1],[592.6,-346.1],[592.8,-344.6],[599.1,-345.5],[599.2,-344.7],[603.0,-345.2],[602.0,-352.1],[600.3,-351.9],[599.6,-357.0],[597.3,-356.7],[597.5,-355.0],[594.4,-354.6],[594.7,-352.8],[587.9,-351.8],[588.2,-349.8]],"x":594.9,"z":-349.4,"lat":30.357609,"lng":76.372392,"a":133},{"id":"b62","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[311.1,-319.4],[316.9,-312.8],[329.7,-323.8],[325.4,-328.6],[323.9,-330.4]],"x":320.4,"z":-321.6,"lat":30.357358,"lng":76.369535,"a":148},{"id":"kravings","n":"Kravings","c":"dining","fl":1,"h":4.9,"st":"foodcourt","p":[[57.0,85.8],[116.4,77.2],[115.4,100.1],[60.4,108.4]],"x":87.2,"z":92.7,"lat":30.353611,"lng":76.367108,"a":1314,"d":"The main food court \u2014 Domino's, Subway, Anna Chowpati, NIC, Moti Mahal, Burgrill and Barista under one roof, veg and non-veg.","tg":["Food Court","Multi-cuisine","Seating","WiFi"]},{"id":"b63","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[11.3,12.5],[21.4,11.0],[22.0,15.5],[28.4,14.6],[28.1,12.4],[32.9,11.7],[32.0,4.9],[33.0,4.7],[32.6,2.4],[35.1,2.0],[36.4,11.3],[41.3,10.6],[42.7,19.9],[37.6,20.7],[38.8,28.8],[35.8,29.2],[35.5,27.0],[34.1,27.2],[33.3,21.5],[29.4,22.0],[29.1,19.7],[22.8,20.5],[23.3,24.4],[13.2,25.8]],"x":27.6,"z":17.2,"lat":30.354294,"lng":76.366487,"a":360},{"id":"frb","n":"Faculty Residential Complex B","c":"faculty","fl":6,"h":22.4,"st":"tower","p":[[-594.8,91.9],[-594.6,93.7],[-600.5,94.5],[-600.2,96.3],[-605.2,97.0],[-605.7,93.4],[-609.0,93.9],[-610.5,83.3],[-607.2,82.9],[-607.9,78.0],[-603.0,77.3],[-602.7,79.4],[-596.7,78.5],[-596.3,81.3],[-588.1,80.2],[-588.5,77.4],[-582.2,76.6],[-582.4,74.7],[-577.7,74.1],[-577.0,78.6],[-573.4,78.1],[-571.9,88.6],[-575.3,89.1],[-574.7,92.8],[-579.5,93.5],[-579.7,91.7],[-586.4,92.6],[-586.6,90.7]],"x":-591.3,"z":85.7,"lat":30.353675,"lng":76.360044,"a":539,"d":"Six-storey faculty housing tower with parking and landscaped setbacks.","tg":["Staff Housing","Parking"]},{"id":"b64","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[-42.1,-311.1],[-51.0,-309.7],[-47.3,-286.5],[-38.5,-287.8]],"x":-44.7,"z":-298.8,"lat":30.357152,"lng":76.365734,"a":211},{"id":"neeram","n":"Neeram Hall","c":"residential","fl":8,"h":29.4,"st":"tower","p":[[-627.5,399.6],[-626.0,329.3],[-593.8,331.6],[-560.1,331.3],[-551.0,392.6],[-567.9,397.4],[-596.1,405.5]],"x":-591.8,"z":366.7,"lat":30.351133,"lng":76.360039,"a":4989,"hole":[[-612.2,387.2],[-611.3,345.4],[-594.3,346.6],[-573.0,346.4],[-567.8,381.8],[-572.0,383.0],[-596.8,390.1]],"d":"Neeram Hall (formerly Hostel-D) \u2014 928-seater boys' hostel with double-seater rooms, elevator access, study rooms, and leisure facilities.","tg":["Mess","Elevators","WiFi","24\u00d77 Security"]},{"id":"b65","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[461.4,-228.1],[472.4,-219.7],[461.5,-205.6],[450.5,-214.0]],"x":461.5,"z":-216.9,"lat":30.356411,"lng":76.371004,"a":245},{"id":"b66","n":null,"c":"other","fl":2,"h":8.4,"st":"plain","p":[[437.4,99.2],[437.0,96.1],[426.2,97.7],[426.0,96.1],[425.1,89.8],[421.2,63.6],[424.5,63.1],[424.1,60.3],[440.9,57.9],[441.3,60.6],[443.5,60.3],[448.5,94.3],[440.1,95.5],[440.6,98.8]],"x":434.8,"z":78.1,"lat":30.353743,"lng":76.370726,"a":831},{"id":"hC","n":"Anantam Hall - Block C","c":"residential","fl":8,"h":29.4,"st":"tower","p":[[-520.8,282.6],[-523.8,257.0],[-514.9,248.5],[-472.7,257.6],[-471.7,266.5],[-470.7,275.4]],"x":-499.4,"z":265.9,"lat":30.352045,"lng":76.361001,"a":1325,"d":"Eight-storey student residence tower in the new hostel cluster, with mess and recreation at ground level.","tg":["Mess","WiFi","Laundry","24\u00d77 Security"]},{"id":"b67","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[223.6,-150.3],[236.7,-155.1],[237.1,-153.9],[242.5,-155.9],[239.6,-163.8],[242.6,-164.9],[240.7,-170.0],[233.5,-167.3],[232.3,-170.6],[224.9,-167.9],[225.9,-165.2],[221.3,-163.5],[224.3,-155.5],[222.0,-154.6]],"x":231.9,"z":-160.8,"lat":30.355904,"lng":76.368614,"a":283},{"id":"b68","n":null,"c":"other","fl":2,"h":8.4,"st":"plain","p":[[501.9,-70.5],[561.3,-79.8],[562.6,-71.9],[533.8,-67.4],[503.2,-62.6]],"x":532.2,"z":-71.2,"lat":30.355094,"lng":76.371741,"a":483},{"id":"b69","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[352.9,-285.9],[362.1,-279.1],[369.8,-289.3],[362.4,-294.8],[361.0,-292.9],[359.2,-294.3]],"x":361.4,"z":-287.4,"lat":30.357049,"lng":76.369962,"a":142},{"id":"frg","n":"FRG","c":"faculty","fl":3,"h":11.9,"st":"hostel","p":[[-689.6,-70.0],[-678.6,-72.5],[-676.6,-60.1],[-669.1,-62.1],[-670.1,-74.0],[-655.1,-74.5],[-652.2,-41.3],[-668.1,-40.8],[-669.6,-53.2],[-677.1,-52.2],[-677.1,-44.3],[-687.1,-43.3]],"x":-669.6,"z":-57.5,"lat":30.35497,"lng":76.359229,"a":890,"d":"Faculty residence block G, in the staff housing precinct.","tg":["Staff Housing","Parking"]},{"id":"sbi","n":"SBI Bank","c":"service","fl":2,"h":8.4,"st":"plain","p":[[405.9,214.0],[402.1,186.5],[414.5,184.8],[415.1,189.0],[409.8,189.7],[410.5,194.8],[416.9,193.9],[419.0,209.0],[408.6,210.4],[409.0,213.6]],"x":410.1,"z":199.0,"lat":30.35265,"lng":76.370469,"a":308,"d":"On-campus State Bank of India branch and ATM, handling student accounts, fee transactions and education loans.","tg":["Banking","ATM","Open to all"]},{"id":"hA","n":"Anantam Hall - Block A","c":"residential","fl":8,"h":29.4,"st":"tower","p":[[-534.9,188.9],[-536.1,178.5],[-537.0,171.4],[-497.4,149.9],[-485.4,156.4],[-481.9,182.0]],"x":-507.9,"z":171.6,"lat":30.352898,"lng":76.360913,"a":1415,"d":"An eight-storey student residence tower in the western hostel precinct \u2014 part of the 2018 campus expansion.","tg":["Mess","WiFi","Laundry","24\u00d77 Security"]},{"id":"b70","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[515.1,-309.3],[515.6,-306.6],[509.3,-305.6],[508.9,-308.2],[503.7,-307.4],[502.0,-317.0],[518.4,-319.8],[519.6,-312.7],[520.0,-310.1]],"x":511.2,"z":-313.0,"lat":30.357281,"lng":76.371521,"a":179},{"id":"b71","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[379.3,-413.5],[395.9,-415.3],[396.7,-407.9],[393.5,-407.5],[393.6,-406.2],[389.8,-405.8],[389.6,-407.1],[386.9,-406.8],[387.0,-405.5],[383.5,-405.2],[383.4,-406.5],[380.1,-406.1],[379.5,-411.3]],"x":388.0,"z":-410.4,"lat":30.358161,"lng":76.37024,"a":134},{"id":"b72","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[2.2,63.6],[13.9,61.8],[10.7,41.5],[-1.0,43.3]],"x":6.5,"z":52.6,"lat":30.353975,"lng":76.366267,"a":243},{"id":"b73","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[49.9,-242.2],[49.3,-246.2],[55.6,-247.1],[56.2,-243.1],[61.4,-243.9],[62.8,-234.2],[46.4,-231.8],[45.4,-238.8],[45.0,-241.5]],"x":53.7,"z":-238.8,"lat":30.356609,"lng":76.366759,"a":188},{"id":"b74","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[-130.0,-120.5],[-129.0,-113.8],[-122.8,-114.7],[-122.6,-113.4],[-118.1,-114.1],[-118.3,-115.4],[-112.6,-116.2],[-113.6,-122.9],[-119.3,-122.1],[-119.1,-120.6],[-123.6,-120.0],[-123.8,-121.4]],"x":-121.2,"z":-118.0,"lat":30.355517,"lng":76.364938,"a":112},{"id":"b75","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[414.3,91.4],[415.2,97.7],[426.0,96.1],[425.1,89.8],[420.4,90.5]],"x":420.2,"z":93.8,"lat":30.353602,"lng":76.370574,"a":70},{"id":"b76","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[270.9,233.7],[280.6,232.0],[283.5,248.1],[273.7,249.8]],"x":277.2,"z":240.9,"lat":30.352271,"lng":76.369085,"a":162},{"id":"b77","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[226.8,-352.4],[247.3,-354.9],[246.2,-363.5],[242.2,-363.0],[241.9,-364.8],[237.6,-364.2],[237.8,-362.5],[234.9,-362.1],[234.7,-363.9],[230.1,-363.3],[230.3,-361.6],[225.7,-361.0]],"x":236.5,"z":-358.4,"lat":30.357691,"lng":76.368662,"a":194},{"id":"b78","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[562.4,-338.5],[564.5,-338.8],[564.2,-340.0],[566.8,-340.5],[566.5,-341.9],[570.6,-342.6],[570.8,-341.3],[573.7,-341.8],[573.4,-343.4],[579.9,-344.5],[579.0,-349.6],[575.4,-349.0],[575.1,-351.1],[568.8,-350.0],[568.5,-351.6],[564.8,-351.0],[564.5,-352.3],[561.7,-351.8],[562.5,-347.2],[561.0,-346.9]],"x":569.2,"z":-346.1,"lat":30.35758,"lng":76.372125,"a":154},{"id":"gcanteen","n":"Canteen(G Block)","c":"dining","fl":1,"h":4.9,"st":"foodcourt","p":[[254.2,186.6],[260.0,180.9],[256.3,175.8],[261.3,172.6],[263.4,175.8],[268.4,175.0],[270.9,176.7],[271.6,183.3],[268.6,187.8],[264.8,186.8],[259.1,192.8]],"x":263.2,"z":182.2,"lat":30.352802,"lng":76.36894,"a":195,"d":"Home-style cooked meals, beverages and snacks right next to the science block \u2014 cheap, fast and busy between lectures.","tg":["Canteen","Meals & Snacks","Seating"]},{"id":"tan","n":"Tan Complex","c":"innovation","fl":3,"h":11.9,"st":"tower","p":[[231.5,113.8],[207.6,120.0],[205.6,94.8],[204.1,94.9],[203.6,89.4],[200.2,89.2],[197.7,72.2],[217.2,69.7],[220.5,80.8],[222.8,80.5],[220.7,69.4],[229.4,68.1],[229.5,66.5],[240.8,64.6],[243.5,88.9],[240.7,90.6],[242.1,96.0],[249.3,97.7],[251.8,115.1],[232.1,117.9]],"x":224.7,"z":93.1,"lat":30.353608,"lng":76.36854,"a":2012,"d":"TAN Building (Lecture Hall Complex-III) \u2014 ground, first, and second floors (T101\u2013T303) with smart classrooms, examination halls, and departmental faculty/incubation spaces.","tg":["Lecture Halls (T1xx-T3xx)","Faculty Offices","Exam Halls","WiFi"]},{"id":"b79","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[475.1,-306.0],[475.7,-302.0],[469.4,-301.1],[468.8,-305.1],[463.7,-304.3],[462.2,-314.0],[478.6,-316.4],[478.9,-314.2],[480.1,-306.8]],"x":471.3,"z":-309.4,"lat":30.357248,"lng":76.371106,"a":188},{"id":"b80","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[254.6,-355.4],[275.0,-357.9],[273.9,-366.5],[269.9,-366.0],[269.7,-367.7],[265.4,-367.2],[265.6,-365.4],[262.6,-365.1],[262.4,-366.8],[257.8,-366.2],[258.1,-364.5],[253.5,-363.9]],"x":264.2,"z":-361.3,"lat":30.357718,"lng":76.368951,"a":194},{"id":"bblock","n":"B-Block","c":"academic","fl":3,"h":11.9,"st":"brick","p":[[559.9,134.2],[559.5,130.6],[553.9,131.3],[554.2,134.3],[526.1,137.8],[515.1,139.3],[446.6,148.0],[442.6,148.5],[409.2,152.7],[409.5,155.6],[405.6,156.1],[405.7,157.1],[399.8,157.8],[401.1,167.4],[407.6,166.6],[408.5,173.1],[410.0,174.1],[411.9,173.8],[412.5,172.5],[411.6,166.0],[514.9,153.0],[515.7,158.7],[528.4,157.1],[547.1,154.6],[546.8,152.8],[552.5,152.1],[552.0,148.0],[575.6,146.9],[575.5,139.0],[575.1,134.4],[572.7,130.6]],"x":492.7,"z":149.9,"lat":30.353095,"lng":76.371329,"a":2631,"d":"B-Block \u2014 multi-floor academic block housing lecture & tutorial rooms (B-1xx to B-3xx), laboratories, drawing halls, and CILP (Placement Cell) on the ground floor.","tg":["Lecture Rooms","Labs","Drawing Halls","WiFi"]},{"id":"b81","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[6.7,-193.3],[7.3,-189.4],[1.0,-188.4],[0.4,-192.4],[-4.8,-191.6],[-6.2,-201.3],[10.1,-203.8],[11.2,-196.8],[11.6,-194.1]],"x":2.8,"z":-196.8,"lat":30.356229,"lng":76.36623,"a":188},{"id":"b82","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[325.4,-328.6],[337.4,-338.9],[342.8,-332.6],[330.9,-322.4],[329.7,-323.8]],"x":334.1,"z":-330.6,"lat":30.35744,"lng":76.369678,"a":131},{"id":"b83","n":null,"c":"other","fl":2,"h":8.4,"st":"plain","p":[[-587.3,-241.0],[-543.4,-247.7],[-541.4,-234.7],[-585.3,-228.1]],"x":-564.3,"z":-237.9,"lat":30.356601,"lng":76.360325,"a":581},{"id":"directorate","n":"Directorate","c":"admin","fl":2,"h":8.4,"st":"colonnade","p":[[532.1,186.5],[541.5,186.7],[541.6,182.7],[550.9,183.4],[559.1,184.6],[568.8,187.5],[563.2,205.9],[556.5,204.6],[551.5,203.6],[540.0,202.3],[531.3,202.8],[531.8,206.5],[521.7,207.7],[521.4,205.4],[513.6,206.3],[513.5,205.0],[492.9,207.5],[491.0,191.7],[519.4,188.0]],"x":530.6,"z":195.9,"lat":30.352679,"lng":76.371724,"a":1340,"d":"Administrative headquarters of the Institute \u2014 strategic planning, institutional development and executive decision-making. It sits at the formal front of campus near the Auditorium.","tg":["Offices","Meeting Rooms"]},{"id":"b84","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[-136.8,-241.4],[-145.8,-240.0],[-142.7,-220.1],[-133.7,-221.5]],"x":-139.7,"z":-230.7,"lat":30.356537,"lng":76.364745,"a":183},{"id":"b85","n":null,"c":"other","fl":2,"h":8.4,"st":"plain","p":[[431.3,147.0],[442.2,145.6],[442.6,148.5],[446.6,148.0],[446.1,144.2],[452.7,143.3],[448.7,112.9],[442.8,113.7],[442.6,111.7],[439.2,112.2],[439.5,114.4],[427.1,116.0]],"x":440.0,"z":130.0,"lat":30.353274,"lng":76.370781,"a":696},{"id":"b86","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[441.1,-389.4],[424.6,-387.3],[423.9,-392.5],[423.6,-394.7],[426.8,-395.1],[426.6,-396.4],[430.5,-396.9],[430.7,-395.6],[433.4,-395.9],[433.2,-397.2],[436.8,-397.7],[436.9,-396.4],[440.2,-396.8]],"x":432.3,"z":-392.4,"lat":30.357998,"lng":76.370701,"a":134},{"id":"b87","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[316.4,-274.9],[325.8,-266.1],[321.9,-262.0],[319.1,-264.6],[313.1,-258.3],[309.5,-261.7],[315.6,-268.1],[312.5,-271.0]],"x":317.4,"z":-266.5,"lat":30.35686,"lng":76.369504,"a":116},{"id":"fre","n":"FRE","c":"faculty","fl":3,"h":11.9,"st":"hostel","p":[[-631.2,-77.4],[-620.2,-79.9],[-618.3,-67.5],[-610.8,-69.5],[-611.8,-81.4],[-596.8,-81.9],[-593.8,-48.7],[-609.8,-48.2],[-611.3,-60.6],[-618.7,-59.6],[-618.7,-51.7],[-628.7,-50.7]],"x":-611.3,"z":-64.9,"lat":30.355037,"lng":76.359837,"a":890,"d":"Faculty residence block E, in the staff housing precinct.","tg":["Staff Housing","Parking"]},{"id":"b88","n":null,"c":"other","fl":2,"h":8.4,"st":"plain","p":[[-585.0,-226.0],[-541.1,-232.7],[-539.1,-219.8],[-583.0,-213.1]],"x":-562.0,"z":-222.9,"lat":30.356466,"lng":76.360349,"a":581},{"id":"b89","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[183.3,-183.2],[185.0,-166.6],[195.1,-167.7],[194.1,-177.3],[200.9,-178.0],[200.1,-185.0]],"x":190.9,"z":-176.7,"lat":30.356048,"lng":76.368188,"a":217},{"id":"vyan","n":null,"c":"other","fl":4,"h":15.4,"st":"hostel","p":[[-188.8,221.0],[-164.6,215.6],[-162.0,211.2],[-157.6,208.9],[-151.9,206.9],[-146.3,208.7],[-115.3,225.8],[-114.1,224.1],[-110.4,219.2],[-114.8,206.9],[-121.5,205.3],[-119.2,202.0],[-143.4,191.5],[-148.6,191.0],[-148.8,186.4],[-143.9,185.1],[-137.0,173.6],[-139.6,156.5],[-147.6,147.5],[-155.3,147.8],[-154.8,141.6],[-147.6,140.1],[-126.7,124.2],[-123.3,109.9],[-130.7,103.0],[-137.6,103.5],[-157.1,120.9],[-157.1,123.7],[-160.4,125.8],[-165.6,127.5],[-170.7,127.0],[-176.2,125.8],[-177.7,123.2],[-206.3,125.0],[-206.8,133.7],[-193.2,146.0],[-166.4,142.6],[-162.2,142.6],[-161.0,148.0],[-175.4,149.8],[-175.6,153.9],[-173.3,153.9],[-172.3,165.9],[-175.4,166.7],[-174.7,171.2],[-171.8,189.2],[-156.6,186.9],[-156.3,194.3],[-164.8,195.9],[-165.1,193.6],[-188.8,197.2],[-188.0,203.6],[-196.5,205.9],[-195.7,211.0],[-191.1,211.0]],"x":-157.7,"z":166.3,"lat":30.352946,"lng":76.364559,"a":4631,"hole":[[-177.5,203.1],[-174.2,202.4],[-172.7,199.9],[-163.6,195.1],[-152.1,191.1],[-140.3,194.9],[-119.8,206.2],[-126.2,215.3],[-127.3,216.6],[-126.2,219.6],[-146.4,214.8],[-142.0,208.5],[-147.2,206.2],[-163.0,204.7],[-164.3,175.0],[-153.6,172.2],[-152.6,170.5],[-153.8,163.1],[-154.1,162.8],[-171.6,163.4],[-168.8,129.2],[-154.0,126.1],[-140.1,115.5],[-139.9,114.9],[-136.1,118.4],[-131.4,118.1],[-142.1,127.6],[-142.1,131.9],[-153.9,139.5],[-163.9,142.7],[-173.0,141.8],[-185.9,139.0],[-186.0,138.8],[-192.1,139.1],[-191.4,127.4],[-188.3,130.3],[-167.3,127.6],[-150.2,127.6],[-142.8,160.8],[-161.0,163.1],[-159.9,138.9],[-159.5,138.9],[-156.3,177.3],[-158.5,177.8],[-159.9,168.9],[-159.4,172.1],[-142.3,169.6],[-140.8,206.6],[-177.6,213.6],[-178.0,210.7],[-172.1,209.8],[-171.5,214.7],[-179.6,216.9],[-182.9,196.0],[-179.2,196.0]],"d":"Male students' hostel (Hostel-H) with gym access and common entertainment zones.","tg":["Mess","WiFi","Laundry","24\u00d77 Security"]},{"id":"hostelE","n":"Vasudha Hall - Hostel E","c":"residential","fl":3,"h":11.9,"st":"hostel","p":[[55.6,-82.4],[56.3,-77.4],[62.8,-72.4],[57.9,-66.0],[58.4,-62.1],[65.6,-63.1],[65.3,-65.3],[69.6,-65.9],[70.7,-58.1],[67.1,-57.6],[67.4,-55.2],[59.7,-54.1],[60.0,-52.0],[45.2,-50.0],[45.6,-47.1],[37.7,-46.0],[37.3,-48.6],[21.9,-46.5],[21.7,-48.2],[7.1,-46.1],[6.8,-48.3],[3.0,-47.8],[1.9,-55.5],[5.1,-55.9],[5.4,-53.6],[22.5,-56.0],[23.9,-56.2],[24.2,-54.0],[27.2,-54.4],[55.1,-58.3],[53.6,-69.2],[51.3,-71.0],[53.0,-73.2],[51.8,-81.9],[51.3,-85.0],[23.5,-81.2],[21.1,-80.8],[21.4,-78.5],[20.4,-78.3],[2.9,-75.9],[3.2,-73.5],[0.1,-73.1],[-1.0,-80.8],[2.7,-81.3],[2.4,-83.5],[16.9,-85.6],[16.7,-87.4],[32.1,-89.5],[31.7,-92.2],[39.7,-93.3],[40.0,-90.5],[54.9,-92.5],[55.1,-90.5],[62.9,-91.5],[63.2,-89.2],[66.9,-89.7],[68.0,-81.9],[63.7,-81.3],[63.4,-83.5]],"x":37.5,"z":-69.5,"lat":30.355078,"lng":76.36659,"a":1212,"d":"Vasudha Hall Block E (Hostel-E) \u2014 234-seat girls' hostel with 4-seater, triple, and single AC rooms.","tg":["Mess","WiFi","Laundry","24\u00d77 Security"]},{"id":"b90","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[-37.8,-280.8],[-46.8,-279.5],[-43.8,-259.6],[-34.8,-261.0]],"x":-40.8,"z":-270.2,"lat":30.356894,"lng":76.365775,"a":183},{"id":"hB","n":"Anantam Hall - Block B","c":"residential","fl":8,"h":29.4,"st":"tower","p":[[-481.0,195.3],[-472.6,194.2],[-463.1,193.0],[-442.7,231.9],[-448.7,242.0],[-474.5,246.7]],"x":-464.1,"z":221.1,"lat":30.352451,"lng":76.361369,"a":1355,"d":"Eight-storey student residence tower with lifts, study lounges and common rooms on every few floors.","tg":["Mess","WiFi","Laundry","24\u00d77 Security"]},{"id":"mech","n":"Mechanical Workshop","c":"academic","fl":2,"h":8.4,"st":"shed","p":[[423.4,-16.4],[427.2,14.6],[495.7,6.4],[578.6,-3.6],[574.8,-34.6],[502.6,-25.9],[504.7,-8.9],[496.2,-7.9],[496.6,-4.2],[494.5,-3.9],[487.6,-3.1],[486.9,-8.8],[480.9,-8.1],[479.1,-23.1]],"x":501.9,"z":-9.5,"lat":30.354535,"lng":76.371425,"a":4328,"hole":[[440.1,-3.3],[440.3,-2.1],[493.9,-8.5],[561.9,-16.7],[561.7,-17.9],[519.3,-12.8],[521.4,4.2],[512.7,5.3],[513.1,8.6],[496.4,11.0],[474.5,13.5],[473.8,7.8],[467.8,8.5],[466.0,-6.4]],"d":"Heavy workshop and machine-lab space for the Mechanical Engineering Department \u2014 manufacturing, CAD/CAM, thermal and robotics work.","tg":["Workshops","Machine Labs","Testing Labs"]},{"id":"b91","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[289.7,-251.5],[297.4,-241.1],[292.9,-237.8],[290.6,-240.8],[283.6,-235.6],[280.6,-239.7],[287.7,-244.9],[285.3,-248.2]],"x":289.2,"z":-243.0,"lat":30.356647,"lng":76.36921,"a":116},{"id":"venture","n":"Venture Lab","c":"innovation","fl":2,"h":8.4,"st":"glass","p":[[554.3,-164.4],[592.5,-170.8],[573.6,-111.5],[526.4,-106.6]],"x":561.4,"z":-137.2,"lat":30.355691,"lng":76.372044,"a":2368,"d":"TIET's entrepreneurship engine \u2014 it catalyses innovation, startup formation and business growth in the region.","tg":["Project Labs","Mentorship","WiFi"]},{"id":"poly","n":"Polytechnic Building","c":"academic","fl":3,"h":11.9,"st":"brick","p":[[157.8,-350.5],[157.6,-343.9],[160.6,-343.8],[160.6,-339.8],[146.5,-338.0],[129.8,-335.8],[130.0,-334.0],[116.4,-332.2],[115.9,-335.6],[109.9,-334.8],[109.5,-337.8],[102.0,-336.8],[102.5,-332.8],[82.5,-330.2],[78.3,-362.1],[102.1,-365.2],[103.7,-353.0],[130.6,-356.4],[130.2,-359.1],[143.6,-360.9],[144.4,-355.3],[149.7,-355.9],[149.3,-358.9],[158.6,-360.1],[159.8,-350.8]],"x":116.1,"z":-347.2,"lat":30.35759,"lng":76.367409,"a":1883,"d":"The old Thapar Polytechnic College building, absorbed into the Institute and converted into academic use.","tg":["Lecture Rooms","Labs","Faculty Offices","WiFi"]},{"id":"b92","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[492.0,-306.3],[492.6,-302.3],[486.3,-301.3],[485.7,-305.3],[480.5,-304.5],[480.1,-306.8],[478.9,-314.2],[495.5,-316.7],[496.9,-307.0]],"x":488.1,"z":-309.7,"lat":30.357251,"lng":76.371281,"a":189},{"id":"b93","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[282.3,-358.8],[302.8,-361.3],[301.7,-369.9],[297.7,-369.4],[297.4,-371.2],[293.1,-370.6],[293.3,-368.9],[290.4,-368.5],[290.2,-370.3],[285.6,-369.7],[285.8,-368.0],[281.2,-367.4]],"x":292.0,"z":-364.8,"lat":30.357749,"lng":76.369239,"a":194},{"id":"b94","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[16.4,-197.6],[17.0,-193.5],[23.4,-194.5],[22.7,-198.5],[27.7,-199.2],[26.1,-209.3],[9.7,-206.9],[10.1,-203.8],[11.2,-196.8]],"x":18.8,"z":-202.1,"lat":30.356278,"lng":76.366396,"a":196},{"id":"b95","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[369.9,-274.8],[379.1,-268.0],[386.8,-278.2],[379.4,-283.7],[378.0,-281.8],[376.2,-283.2]],"x":378.4,"z":-276.3,"lat":30.356948,"lng":76.370139,"a":142},{"id":"dblock","n":"D-Block","c":"academic","fl":3,"h":11.9,"st":"brick","p":[[393.0,64.9],[424.1,60.3],[440.9,57.9],[450.5,56.5],[448.5,42.7],[393.7,50.6],[395.1,59.9],[392.3,60.4]],"x":421.6,"z":53.7,"lat":30.353964,"lng":76.370589,"a":785,"d":"Academic block in the eastern core, used for departmental classes, tutorials and faculty offices.","tg":["Lecture Rooms","CAD & Labs","Faculty Offices","WiFi"]},{"id":"b96","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[-77.7,-219.6],[-76.4,-210.7],[-56.4,-213.5],[-57.6,-222.5]],"x":-67.0,"z":-216.6,"lat":30.356409,"lng":76.365502,"a":183},{"id":"b97","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[465.9,-406.7],[476.6,-408.0],[476.4,-409.0],[480.7,-409.5],[480.9,-407.3],[483.4,-407.6],[483.7,-405.3],[486.2,-405.6],[487.6,-394.3],[487.9,-391.7],[483.5,-391.1],[483.8,-388.6],[484.1,-386.1],[478.8,-385.5],[478.5,-387.9],[478.1,-391.2],[470.4,-390.3],[470.3,-391.3],[468.6,-391.1],[468.1,-395.2],[466.1,-395.0],[465.2,-402.2],[466.4,-402.4]],"x":477.0,"z":-398.5,"lat":30.358054,"lng":76.371165,"a":367},{"id":"b98","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[402.9,-44.1],[404.4,-32.3],[434.8,-36.1],[433.3,-47.9]],"x":418.9,"z":-40.1,"lat":30.354813,"lng":76.37056,"a":364},{"id":"lt","n":"LT Building","c":"academic","fl":2,"h":8.4,"st":"theatre","p":[[248.3,-97.6],[260.4,-12.2],[295.0,-4.2],[362.3,-50.9],[361.0,-110.2]],"x":304.7,"z":-62.0,"lat":30.355011,"lng":76.369372,"a":9015,"hole":[[269.9,-80.9],[277.4,-27.8],[291.1,-24.6],[343.1,-60.7],[342.5,-89.0]],"d":"The Lecture Theatre complex \u2014 the tiered halls where the big first and second year classes happen. A typical hall seats around 150 students with full A/V.","tg":["Tiered Lecture Halls","Audio-Visual","WiFi"]},{"id":"b99","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[582.7,-320.4],[581.9,-324.6],[574.6,-323.4],[574.4,-324.9],[568.1,-323.9],[568.0,-324.7],[564.2,-324.1],[565.4,-317.2],[567.1,-317.5],[567.9,-312.4],[570.2,-312.8],[570.0,-314.4],[573.0,-314.9],[572.7,-316.7],[579.5,-317.8],[579.2,-319.8]],"x":572.5,"z":-320.1,"lat":30.357345,"lng":76.37216,"a":133},{"id":"b100","n":null,"c":"other","fl":2,"h":8.4,"st":"plain","p":[[-72.0,255.1],[-74.7,236.1],[-52.3,233.0],[-49.6,252.0]],"x":-62.1,"z":244.1,"lat":30.352243,"lng":76.365553,"a":433},{"id":"b101","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[252.9,-279.0],[260.5,-269.2],[268.0,-274.9],[263.4,-280.9],[265.1,-282.2],[262.1,-286.1]],"x":260.6,"z":-277.5,"lat":30.35696,"lng":76.368913,"a":128},{"id":"b102","n":null,"c":"other","fl":2,"h":8.4,"st":"plain","p":[[-591.9,-270.6],[-548.0,-277.3],[-546.0,-264.4],[-590.0,-257.7]],"x":-569.0,"z":-267.5,"lat":30.356869,"lng":76.360277,"a":580},{"id":"b103","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[312.8,-189.4],[322.1,-196.2],[322.7,-195.3],[327.5,-198.8],[326.2,-200.5],[328.7,-202.4],[321.6,-212.0],[305.0,-199.8]],"x":317.2,"z":-200.6,"lat":30.356264,"lng":76.369503,"a":270},{"id":"b104","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[-0.2,-70.7],[9.8,-72.1],[10.4,-67.6],[16.8,-68.5],[16.5,-70.8],[21.3,-71.5],[20.4,-78.3],[21.4,-78.5],[21.1,-80.8],[23.5,-81.2],[24.8,-71.8],[29.7,-72.5],[31.1,-63.2],[26.0,-62.5],[27.2,-54.4],[24.2,-54.0],[23.9,-56.2],[22.5,-56.0],[21.7,-61.7],[17.8,-61.1],[17.5,-63.5],[11.2,-62.6],[11.7,-58.8],[1.6,-57.4]],"x":16.0,"z":-66.0,"lat":30.355046,"lng":76.366366,"a":360},{"id":"b105","n":null,"c":"other","fl":1,"h":4.9,"st":"plain","p":[[-140.9,-267.7],[-149.9,-266.3],[-146.8,-246.5],[-137.8,-247.8]],"x":-143.8,"z":-257.1,"lat":30.356775,"lng":76.364703,"a":183},{"id":"cblock","n":"C-Block","c":"academic","fl":2,"h":8.4,"st":"brick","p":[[396.7,117.8],[439.2,112.2],[442.6,111.7],[506.7,103.2],[507.5,109.1],[511.0,108.7],[521.9,107.2],[542.0,104.5],[541.7,102.6],[547.6,101.8],[547.1,97.7],[560.2,96.0],[558.4,83.1],[518.8,88.4],[506.4,89.9],[440.6,98.8],[437.4,99.2],[400.9,104.1],[401.3,107.5],[395.4,108.3]],"x":483.0,"z":100.7,"lat":30.353539,"lng":76.371228,"a":2374,"d":"Home of the Electrical & Instrumentation Engineering Department (EIED) \u2014 classrooms, machine and instrumentation labs, and faculty rooms.","tg":["Lecture Rooms","EIED Labs","Faculty Offices","WiFi"]}],"r":[{"w":2.4,"t":"p","p":[[266.2,-160.7],[292.4,-174.0]]},{"w":7.5,"t":"r","p":[[-6.1,-119.0],[-18.7,-210.0],[-28.4,-275.9],[-37.0,-333.4],[-33.9,-337.9]]},{"w":7.5,"t":"r","p":[[-472.6,281.7],[-444.5,277.3],[-417.8,274.2],[-338.5,265.9],[-330.0,265.0]]},{"w":2.0,"t":"p","p":[[93.6,-120.3],[93.9,-103.1]]},{"w":2.4,"t":"p","p":[[-392.7,24.2],[-405.0,26.7]]},{"w":2.0,"t":"p","p":[[86.8,24.8],[80.7,-23.0],[80.4,-24.9],[78.7,-38.1],[72.1,-89.7]]},{"w":2.0,"t":"p","p":[[481.5,-78.7],[494.5,-3.9]]},{"w":7.5,"t":"r","p":[[-338.4,280.5],[-338.5,265.9]]},{"w":2.4,"t":"p","p":[[-532.4,-41.6],[-558.1,-34.9]]},{"w":2.0,"t":"p","p":[[118.6,62.0],[354.6,31.5]]},{"w":2.4,"t":"p","p":[[-214.0,105.0],[-213.9,105.8],[-208.2,147.9],[-204.8,172.3],[-201.2,199.3],[-194.7,246.8]]},{"w":7.5,"t":"r","p":[[454.0,-351.0],[538.9,-362.5],[624.3,-374.2],[628.9,-340.7],[632.5,-314.8],[632.7,-313.0]]},{"w":7.5,"t":"r","p":[[-33.9,-337.9],[-38.1,-362.6]]},{"w":7.5,"t":"r","p":[[475.8,295.2],[471.4,258.8]]},{"w":2.4,"t":"p","p":[[-49.7,212.1],[-44.6,225.6],[-30.5,237.1],[-19.3,239.4],[5.2,238.5],[26.1,238.4],[40.3,237.0],[43.7,235.9],[53.8,232.9],[61.6,230.5],[78.1,218.5],[86.8,204.0],[95.8,183.5],[97.2,177.4],[99.6,167.2],[100.0,155.6],[98.6,150.0],[93.7,147.2],[89.1,144.4],[73.3,136.7],[64.4,132.2],[57.8,119.3],[47.6,105.7],[36.5,99.1],[27.3,95.0],[16.3,95.5],[6.0,98.2],[-5.1,101.3],[-23.7,103.0],[-27.4,103.0],[-59.7,103.1],[-76.1,108.7],[-85.5,115.2],[-92.8,125.0],[-92.8,132.3],[-89.9,144.4],[-80.8,154.9],[-69.2,165.1],[-64.3,179.7],[-59.6,196.3],[-51.6,204.4],[-49.7,212.1]]},{"w":7.5,"t":"r","p":[[170.0,338.5],[163.5,311.5],[159.9,296.8],[128.2,303.3],[102.6,302.5]]},{"w":7.5,"t":"r","p":[[579.4,-0.9],[579.7,-1.7],[580.0,-3.1],[579.0,-26.5],[573.8,-83.7]]},{"w":2.4,"t":"p","p":[[257.6,-182.0],[266.2,-160.7],[272.8,-144.1]]},{"w":7.5,"t":"r","p":[[-558.1,-34.9],[-563.8,-43.7],[-566.1,-45.5],[-580.0,-55.7],[-582.0,-58.6],[-583.2,-62.7],[-584.1,-70.0],[-592.8,-181.6],[-595.4,-197.1],[-598.9,-210.8],[-601.6,-214.3],[-603.8,-216.1],[-606.3,-217.0],[-610.9,-217.4],[-627.9,-215.8],[-710.7,-201.0]]},{"w":2.4,"t":"p","p":[[-309.1,64.0],[-328.3,67.0],[-341.9,63.9],[-357.3,55.1],[-362.4,51.2],[-369.8,45.5],[-384.3,33.0],[-392.7,24.2],[-401.4,15.1],[-410.7,-0.5]]},{"w":2.0,"t":"p","p":[[123.3,-107.0],[93.9,-103.1]]},{"w":7.5,"t":"r","p":[[-330.0,265.0],[-305.1,261.7],[-194.7,246.8],[-102.2,233.7],[-87.8,231.6]]},{"w":7.5,"t":"r","p":[[722.6,261.8],[709.5,261.4],[660.6,269.9],[630.3,275.1],[475.8,295.2],[411.2,305.1],[401.7,306.1],[392.5,307.4],[328.8,316.5],[325.4,317.0],[265.0,326.0],[181.9,336.9],[170.0,338.5],[156.1,340.5],[105.2,347.2],[57.8,353.3],[-70.9,368.9],[-118.1,375.1],[-134.7,377.1],[-166.0,380.9],[-238.4,390.9],[-259.4,393.8],[-263.6,394.3],[-319.0,400.9],[-325.6,401.7],[-361.5,407.0],[-397.6,411.5],[-439.3,416.1],[-490.3,421.7],[-493.1,422.0],[-551.5,428.4],[-625.6,436.5]]},{"w":2.0,"t":"p","p":[[119.6,68.8],[118.6,62.0],[115.2,49.5]]},{"w":7.5,"t":"r","p":[[446.2,261.4],[471.4,258.8]]},{"w":7.5,"t":"r","p":[[481.9,-117.5],[489.5,-117.5],[520.2,-127.5],[524.3,-131.4],[531.2,-144.1],[540.3,-164.9],[545.6,-170.8],[551.1,-175.5],[557.3,-179.0],[565.6,-181.7],[577.2,-183.4],[584.6,-183.4],[591.1,-182.3],[602.3,-177.8],[607.4,-174.2],[611.9,-170.1],[622.7,-158.3]]},{"w":2.4,"t":"p","p":[[641.2,263.3],[700.5,253.5],[709.3,252.3],[709.5,261.4]]},{"w":2.4,"t":"p","p":[[-319.1,161.9],[-295.5,162.3]]},{"w":7.5,"t":"r","p":[[-325.6,401.7],[-327.5,375.9],[-328.5,370.1],[-331.3,365.4],[-335.3,362.6],[-335.5,335.2],[-336.4,306.8],[-338.4,280.5]]},{"w":2.4,"t":"p","p":[[254.8,-157.5],[231.2,-149.0]]},{"w":7.5,"t":"r","p":[[461.3,-291.0],[458.4,-319.1],[454.0,-351.0],[451.6,-368.1],[446.8,-402.5],[445.9,-403.4],[444.9,-403.9],[443.3,-404.4],[439.6,-404.5],[366.2,-395.0]]},{"w":2.4,"t":"p","p":[[-51.6,204.4],[-37.3,203.0],[-27.9,197.3],[-23.4,191.4],[-19.8,180.8],[-12.9,145.9],[-4.3,119.9],[0.7,115.5],[19.6,110.6],[31.1,107.1],[34.3,108.5],[39.8,111.5],[40.8,115.3],[39.6,120.8],[35.8,123.3],[29.9,127.5],[25.7,131.2],[25.3,133.9],[27.4,137.7],[29.4,138.4],[46.3,136.1],[53.9,136.4],[59.6,138.2],[64.2,141.4],[66.6,144.8],[67.3,147.3],[66.9,150.4],[63.6,153.4],[58.0,155.9]]},{"w":7.5,"t":"r","p":[[578.8,233.9],[580.1,214.5]]},{"w":2.0,"t":"p","p":[[-469.5,258.1],[-470.3,254.7],[-540.7,261.0],[-541.3,255.4],[-561.0,256.0],[-565.0,234.0]]},{"w":5.0,"t":"r","p":[[722.6,261.8],[742.9,260.7]]},{"w":2.0,"t":"p","p":[[57.8,353.3],[46.8,266.2]]},{"w":2.4,"t":"p","p":[[-314.6,213.7],[-288.0,203.4]]},{"w":5.0,"t":"r","p":[[175.3,-327.8],[179.9,-371.6],[180.6,-381.9],[182.3,-400.3]]},{"w":2.4,"t":"p","p":[[-346.8,75.1],[-365.4,70.9],[-371.5,66.3],[-374.5,64.1],[-384.5,50.5],[-390.0,36.2],[-392.7,24.2]]},{"w":7.5,"t":"r","p":[[471.4,258.8],[482.0,244.1],[488.7,238.2],[578.8,233.9],[592.0,241.0],[611.1,249.9],[625.1,256.5],[634.1,261.3],[641.2,263.3],[660.6,269.9]]},{"w":7.5,"t":"r","p":[[130.5,-294.9],[128.4,-309.3]]},{"w":2.0,"t":"p","p":[[119.6,68.8],[116.4,110.1],[93.7,147.2]]},{"w":5.0,"t":"r","p":[[270.9,48.8],[271.0,49.9],[272.6,60.7],[318.1,54.2],[316.6,44.1]]},{"w":7.5,"t":"r","p":[[622.7,-158.3],[631.3,-95.0],[618.9,5.2],[678.5,155.3],[669.7,167.5]]},{"w":2.0,"t":"p","p":[[-536.1,178.5],[-558.1,183.4],[-545.0,207.7],[-570.1,209.9],[-568.8,223.1],[-563.3,220.0]]},{"w":7.5,"t":"r","p":[[-551.5,428.4],[-567.9,397.4],[-596.1,405.5],[-625.6,436.5]]},{"w":7.5,"t":"r","p":[[-328.6,118.3],[-328.6,109.6]]},{"w":7.5,"t":"r","p":[[392.5,307.4],[382.2,219.3],[376.9,175.0],[366.1,85.0],[360.8,42.3]]},{"w":2.0,"t":"p","p":[[305.9,175.5],[274.0,178.9]]},{"w":7.5,"t":"r","p":[[360.8,42.3],[355.5,38.2],[354.4,34.9],[354.6,31.5],[356.2,28.4],[358.8,26.2],[362.1,25.1],[365.5,25.3],[368.6,26.9],[370.9,29.5],[371.9,32.7],[371.7,36.1],[370.2,39.2],[369.1,40.1],[367.6,41.5],[364.3,42.5],[360.8,42.3]]},{"w":2.4,"t":"p","p":[[337.7,-203.8],[314.6,-187.3]]},{"w":2.0,"t":"p","p":[[80.7,-23.0],[7.4,-14.0],[11.3,18.2]]},{"w":7.5,"t":"r","p":[[-33.9,-337.9],[-28.2,-333.7],[-20.6,-277.1],[-11.6,-211.0],[0.7,-120.0]]},{"w":7.5,"t":"r","p":[[365.2,-337.5],[316.0,-296.8],[253.8,-245.3]]},{"w":7.5,"t":"r","p":[[-160.1,-272.6],[-247.6,-261.4]]},{"w":7.5,"t":"r","p":[[126.8,-284.9],[125.5,-286.8],[124.9,-288.9],[125.3,-291.2],[126.5,-293.1],[128.3,-294.4],[130.5,-294.9],[132.7,-294.6],[134.6,-293.4],[136.0,-291.6],[136.5,-289.4],[136.1,-287.2],[135.0,-285.3],[133.1,-284.0],[131.0,-283.4],[128.7,-283.8],[126.8,-284.9]]},{"w":5.0,"t":"r","p":[[-229.6,107.0],[-226.5,135.9]]},{"w":2.4,"t":"p","p":[[-384.5,50.5],[-396.8,57.5]]},{"w":2.0,"t":"p","p":[[496.4,13.2],[495.7,6.4]]},{"w":2.4,"t":"p","p":[[-208.2,147.9],[-213.1,157.1],[-215.5,163.2],[-215.9,168.6],[-215.4,174.6],[-213.5,181.4],[-210.0,188.5],[-206.4,194.9],[-201.2,199.3]]},{"w":2.4,"t":"p","p":[[-538.3,92.4],[-512.8,85.2]]},{"w":2.4,"t":"p","p":[[-247.6,-261.4],[-241.6,-254.5],[-217.5,-247.5],[-207.0,-244.0],[-195.8,-237.9],[-181.0,-225.0],[-169.6,-211.5],[-162.0,-199.0],[-154.6,-177.5],[-147.8,-157.0],[-137.0,-72.0],[-114.2,88.8]]},{"w":7.5,"t":"r","p":[[-529.8,147.3],[-531.4,137.2]]},{"w":7.5,"t":"r","p":[[451.6,-368.1],[473.0,-387.1],[478.5,-387.9],[483.8,-388.6],[501.2,-391.1],[498.8,-412.6]]},{"w":2.0,"t":"p","p":[[-2.9,76.2],[-4.2,65.8],[-7.8,17.6]]},{"w":2.4,"t":"p","p":[[-362.4,51.2],[-371.5,66.3]]},{"w":5.0,"t":"r","p":[[371.7,36.1],[387.6,38.2],[465.1,28.7],[463.7,17.0]]},{"w":2.4,"t":"p","p":[[-28.8,88.1],[-27.4,103.0]]},{"w":7.5,"t":"r","p":[[628.9,-340.7],[543.8,-329.9],[458.4,-319.1]]},{"w":2.4,"t":"p","p":[[-410.7,-0.5],[-405.0,26.7],[-401.4,43.8],[-396.8,57.5],[-392.5,64.2],[-385.8,68.7],[-374.3,74.5],[-367.6,76.7],[-359.7,76.8],[-346.8,75.1],[-328.3,72.7],[-308.1,70.1],[-309.1,64.0],[-315.9,22.6],[-319.5,-1.6],[-326.3,-19.7]]},{"w":2.0,"t":"p","p":[[399.5,25.5],[387.7,-60.9],[481.5,-78.7]]},{"w":2.4,"t":"p","p":[[-328.6,109.6],[-328.3,72.7],[-328.3,67.0]]},{"w":7.5,"t":"r","p":[[-70.9,368.9],[-83.0,269.9],[-87.8,231.6],[-104.6,97.7]]},{"w":7.5,"t":"r","p":[[538.9,-362.5],[543.8,-329.9],[548.6,-304.3]]},{"w":2.4,"t":"p","p":[[-215.4,174.6],[-237.8,176.8]]},{"w":7.5,"t":"r","p":[[-400.3,372.1],[-397.6,411.5]]},{"w":2.4,"t":"p","p":[[345.1,-210.1],[363.7,-229.1]]},{"w":7.5,"t":"r","p":[[417.1,-283.7],[444.0,-287.8],[461.3,-291.0],[548.6,-304.3],[620.8,-313.9],[627.5,-314.2],[632.7,-313.0],[637.2,-311.7],[641.0,-309.3],[644.5,-304.3],[646.1,-298.6],[646.1,-293.7],[632.6,-185.9],[622.7,-158.3]]},{"w":7.5,"t":"r","p":[[611.1,249.9],[631.6,239.6]]},{"w":7.5,"t":"r","p":[[316.0,-296.8],[394.7,-239.5],[468.2,-179.9],[472.2,-173.1],[474.2,-166.3],[477.6,-122.6],[481.9,-117.5]]},{"w":2.0,"t":"p","p":[[488.7,238.2],[500.6,228.4],[508.5,220.6],[513.6,217.5],[520.5,215.3],[525.2,215.1],[533.1,215.4],[546.7,218.7],[578.8,233.9]]},{"w":2.4,"t":"p","p":[[6.0,98.2],[4.1,83.9]]},{"w":2.0,"t":"p","p":[[301.0,141.5],[305.9,175.5],[306.9,182.9],[376.9,175.0]]},{"w":7.5,"t":"r","p":[[-20.6,-277.1],[68.0,-292.1],[104.2,-300.9],[128.4,-309.3],[172.0,-326.8],[175.3,-327.8],[207.4,-337.4],[326.5,-356.6],[336.1,-357.4],[342.3,-357.2],[346.2,-356.5],[348.5,-355.8],[365.2,-337.5],[410.6,-294.3],[414.5,-289.9],[416.0,-287.6],[417.1,-283.7]]},{"w":7.5,"t":"r","p":[[-400.3,372.1],[-341.7,362.6],[-335.3,362.6]]},{"w":5.0,"t":"r","p":[[-537.3,98.7],[-563.6,102.4]]},{"w":7.5,"t":"r","p":[[-493.1,422.0],[-486.6,397.8],[-463.8,397.6],[-439.3,416.1]]},{"w":2.0,"t":"p","p":[[-105.9,88.3],[-2.9,76.2],[118.6,62.0]]},{"w":7.5,"t":"r","p":[[-710.7,-201.0],[-671.2,149.4],[-665.7,157.4]]},{"w":7.5,"t":"r","p":[[-314.0,115.9],[-317.4,148.8],[-319.1,161.9],[-320.1,169.1],[-320.2,174.7],[-320.3,181.0],[-319.9,185.1],[-319.3,190.5],[-318.5,197.5],[-317.9,200.2],[-316.1,207.4],[-314.8,212.3],[-314.6,213.7],[-305.1,261.7]]},{"w":2.0,"t":"p","p":[[93.9,-103.1],[102.8,-41.4],[104.0,-28.1],[115.2,49.5]]},{"w":7.5,"t":"r","p":[[-531.4,137.2],[-464.7,127.5],[-328.6,109.6]]},{"w":7.5,"t":"r","p":[[-328.6,109.6],[-323.6,108.6],[-283.5,103.3],[-238.3,98.4],[-160.9,92.0],[-142.5,90.7],[-114.2,88.8],[-110.5,88.6]]},{"w":7.5,"t":"r","p":[[148.7,-119.3],[133.6,-256.4],[131.0,-283.4]]},{"w":7.5,"t":"r","p":[[105.2,347.2],[102.6,302.5]]},{"w":7.0,"t":"r","p":[[-739.2,-280.6],[-684.3,-289.4],[-664.5,-291.8],[-625.8,-296.7],[-537.5,-307.7],[-446.4,-319.2],[-406.9,-324.1],[-316.1,-335.5],[-293.4,-338.3],[-206.3,-349.2],[-163.9,-354.5],[-154.4,-355.7],[-55.3,-368.1],[-37.9,-370.5],[-23.6,-372.5],[23.2,-380.0],[182.3,-400.3],[237.5,-407.7],[296.3,-415.5],[412.1,-432.7]]},{"w":2.4,"t":"p","p":[[58.0,155.9],[52.4,157.1]]},{"w":2.4,"t":"p","p":[[335.6,-220.3],[345.1,-210.1],[357.5,-196.8]]},{"w":2.0,"t":"p","p":[[325.4,317.0],[321.3,289.2]]},{"w":2.0,"t":"p","p":[[161.8,-35.5],[104.0,-28.1],[98.6,-27.4],[80.4,-24.9]]},{"w":7.5,"t":"r","p":[[573.8,-83.7],[602.3,-177.8]]},{"w":7.5,"t":"r","p":[[370.9,29.5],[386.8,27.2],[399.5,25.5],[463.7,17.0],[496.4,13.2],[575.9,1.3],[577.4,0.9],[578.5,0.0],[579.4,-0.9]]},{"w":7.5,"t":"r","p":[[-104.6,97.7],[-105.9,88.3],[-110.5,88.6],[-123.4,-8.0],[-131.4,-64.3],[-136.9,-102.2],[-148.7,-184.6],[-155.3,-230.9],[-156.3,-237.9],[-160.1,-272.6],[-162.5,-295.3],[-164.3,-307.3],[-170.1,-345.2]]},{"w":2.4,"t":"p","p":[[52.4,157.1],[46.0,156.7],[32.4,156.4],[26.1,156.5],[22.3,158.1],[17.8,161.6],[16.2,168.2],[16.1,172.9],[17.7,177.8],[19.7,181.1],[26.4,183.3],[32.7,183.8],[38.3,186.1],[40.2,188.8],[40.0,192.4],[37.1,195.5],[34.0,197.8],[30.1,199.2],[23.6,200.8],[20.6,203.5],[18.5,209.1],[18.9,213.6],[22.3,222.3],[26.2,225.8],[38.9,232.5],[43.7,235.9]]},{"w":2.0,"t":"p","p":[[-338.4,280.5],[-400.3,289.0],[-404.8,292.2],[-404.0,297.8],[-400.3,372.1]]},{"w":7.5,"t":"r","p":[[16.5,-371.8],[-38.1,-362.6],[-76.0,-356.3],[-170.1,-345.2],[-250.7,-334.5],[-318.8,-327.8]]},{"w":7.5,"t":"r","p":[[-683.6,160.1],[-665.7,157.4],[-531.4,137.2]]},{"w":2.0,"t":"p","p":[[-472.6,194.2],[-477.5,188.4],[-454.8,186.8],[-445.0,254.9],[-469.5,258.1],[-468.2,265.5],[-471.7,266.5]]},{"w":7.5,"t":"r","p":[[-104.6,97.7],[-141.8,100.2],[-212.2,104.9],[-214.0,105.0],[-229.6,107.0],[-254.9,108.5],[-272.0,110.1],[-286.1,112.5],[-314.0,115.9],[-320.2,117.0],[-328.6,118.3],[-463.2,138.9],[-493.1,142.2],[-507.8,144.2],[-529.8,147.3],[-582.0,154.5],[-683.6,160.1]]},{"w":2.4,"t":"p","p":[[328.8,-215.3],[337.7,-203.8],[348.9,-189.2]]},{"w":7.5,"t":"r","p":[[622.7,-158.3],[632.8,-145.7],[645.0,-130.7]]},{"w":2.0,"t":"p","p":[[102.8,-41.4],[78.7,-38.1],[8.4,-28.4],[5.8,-45.0]]},{"w":2.0,"t":"p","p":[[348.9,-189.2],[361.0,-166.2],[367.2,-111.7]]},{"w":7.5,"t":"r","p":[[-136.9,-102.2],[-6.1,-119.0],[0.7,-120.0],[16.1,-122.2],[47.5,-123.9],[62.9,-123.3],[79.2,-121.4],[93.6,-120.3],[102.8,-119.6],[130.6,-119.3],[148.7,-119.3],[170.7,-119.3],[204.9,-123.3],[235.5,-129.0],[262.0,-139.7],[272.8,-144.1],[306.5,-161.1],[333.8,-178.3]]},{"w":7.0,"t":"r","p":[[412.1,-432.7],[413.8,-432.2],[415.7,-432.1],[435.6,-434.1],[497.4,-442.4],[540.0,-446.5],[577.3,-450.2],[615.4,-453.9],[618.4,-454.2],[684.6,-459.9]]},{"w":2.4,"t":"p","p":[[246.1,-179.1],[254.8,-157.5],[262.0,-139.7]]},{"w":7.5,"t":"r","p":[[367.6,41.5],[401.7,306.1]]},{"w":2.0,"t":"p","p":[[-545.0,207.7],[-485.0,200.9],[-485.8,195.6],[-472.6,194.2]]},{"w":2.4,"t":"p","p":[[-531.4,137.2],[-537.3,98.7],[-538.3,92.4],[-558.1,-34.9]]},{"w":7.5,"t":"r","p":[[-319.0,400.9],[-314.8,384.2],[-301.4,370.7],[-279.0,372.1],[-264.4,386.0],[-263.6,394.3]]},{"w":7.5,"t":"r","p":[[634.1,261.3],[636.2,266.0],[635.4,271.0],[630.3,275.1]]},{"w":7.5,"t":"r","p":[[333.8,-178.3],[348.9,-189.2],[357.5,-196.8],[375.3,-214.6],[394.7,-239.5],[416.9,-279.0],[417.1,-283.7]]},{"w":2.0,"t":"p","p":[[355.5,38.2],[349.8,40.1],[334.6,41.8],[316.6,44.1],[270.9,48.8],[255.5,50.5],[183.6,60.5],[119.6,68.8],[4.1,83.9],[-28.8,88.1],[-46.6,90.2],[-104.6,97.7]]},{"t":"r","w":5.5,"p":[[240,-135],[240,-118],[240,38],[240,54]]},{"t":"r","w":5.5,"p":[[240,-119],[365,-119],[492,-119]]},{"t":"p","w":2.8,"p":[[240,-2],[298,-2]]},{"t":"r","w":5.5,"p":[[368,-64],[380,-32],[402,-6],[402,36],[368,86],[374,178],[388,222]]},{"t":"r","w":5.5,"p":[[190,44],[240,44],[386,36],[542,24],[612,20]]},{"t":"p","w":2.8,"p":[[450,73],[494,73]]},{"t":"p","w":2.8,"p":[[368,124],[396,124]]},{"t":"p","w":2.8,"p":[[532,124],[562,124]]},{"t":"r","w":6.0,"p":[[188,132],[188,165],[248,165],[374,178],[456,178],[508,178]]},{"t":"r","w":5.5,"p":[[538,174],[645,170]]},{"t":"r","w":5.5,"p":[[544,24],[544,78]]},{"t":"p","w":2.8,"p":[[614,20],[614,86],[612,145],[612,172]]},{"t":"p","w":2.8,"p":[[252,92],[252,165]]},{"t":"p","w":2.8,"p":[[276,142],[276,176]]},{"t":"p","w":2.8,"p":[[388,222],[448,222],[535,222],[580,215]]},{"t":"p","w":2.8,"p":[[424,178],[424,222]]},{"t":"p","w":2.8,"p":[[462,178],[462,222]]},{"t":"r","w":5.5,"p":[[492,-119],[510,-172],[510,-298],[625,-298]]},{"t":"p","w":2.8,"p":[[510,-172],[595,-172]]},{"t":"r","w":5.5,"p":[[-535,300],[-402,290],[-330,272],[-220,266],[-98,255]]},{"t":"r","w":5.5,"p":[[-635,412],[-538,408],[-402,398],[-220,382],[-96,368]]},{"t":"p","w":2.8,"p":[[-218,266],[-218,382]]},{"t":"p","w":2.8,"p":[[-402,290],[-402,398]]},{"t":"p","w":2.8,"p":[[-538,300],[-538,408]]},{"t":"r","w":5.5,"p":[[-320,248],[-216,246],[-98,236]]},{"t":"p","w":2.8,"p":[[-216,108],[-216,246]]},{"t":"r","w":5.5,"p":[[-636,145],[-636,40],[-636,-88]]},{"t":"p","w":2.8,"p":[[-636,102],[-560,102]]},{"t":"p","w":2.8,"p":[[-636,72],[-560,72]]},{"t":"p","w":2.8,"p":[[-636,40],[-560,40]]},{"t":"p","w":2.8,"p":[[-696,-34],[-580,-34]]},{"t":"p","w":2.8,"p":[[54,114],[122,106],[122,62]]},{"t":"p","w":2.8,"p":[[98,-112],[100,-32]]}],"a":[{"k":"grass","sp":null,"n":null,"p":[[26.7,-78.1],[48.4,-81.3],[51.7,-59.4],[30.2,-56.3],[29.4,-61.7],[32.1,-62.1],[30.4,-73.3],[27.5,-72.8]],"a":450},{"k":"grass","sp":null,"n":null,"p":[[233.4,13.9],[201.2,19.5],[197.0,-32.5],[187.5,-114.6],[232.9,-123.5],[283.9,-143.2],[323.0,-163.9],[341.3,-106.3],[248.3,-97.6],[260.4,-12.2],[262.1,-0.1]],"a":11881},{"k":"grass","sp":null,"n":null,"p":[[-404.6,18.3],[-404.0,17.3],[-403.0,17.1],[-401.8,17.6],[-400.2,18.8],[-399.6,20.0],[-399.4,22.3],[-400.3,24.0],[-401.7,24.6],[-402.7,24.3],[-403.6,23.3]],"a":28},{"k":"grass","sp":null,"n":null,"p":[[-319.1,288.0],[-319.7,313.5],[-293.8,314.1],[-289.1,314.2],[-288.9,303.5],[-291.6,303.4],[-291.2,288.6]],"a":740},{"k":"grass","sp":null,"n":null,"p":[[-219.7,216.5],[-236.1,216.1],[-237.2,222.3],[-229.0,224.5],[-229.7,226.4],[-220.8,228.7],[-224.3,239.5],[-232.9,237.8],[-233.4,238.8],[-242.1,236.9],[-242.6,238.8],[-252.9,236.0],[-250.9,228.3],[-253.8,226.8],[-251.0,218.6],[-248.2,219.5],[-246.5,202.1],[-246.3,193.0],[-246.9,185.3],[-253.5,185.3],[-253.8,177.7],[-259.4,179.8],[-267.0,180.7],[-271.1,178.0],[-279.5,177.7],[-278.9,187.3],[-283.5,187.3],[-282.0,196.3],[-272.5,221.2],[-270.7,220.8],[-267.5,228.2],[-268.9,229.5],[-265.3,234.9],[-271.1,238.3],[-272.4,237.0],[-280.7,242.2],[-281.7,241.3],[-288.0,245.1],[-292.6,236.4],[-287.2,233.4],[-288.0,231.6],[-278.9,226.8],[-283.7,217.9],[-292.7,222.2],[-294.0,219.9],[-299.2,222.7],[-303.0,213.4],[-310.3,217.1],[-302.4,250.3],[-214.9,239.2],[-217.2,216.6],[-207.2,214.9],[-204.2,237.6],[-200.4,237.0],[-205.6,201.2],[-213.8,190.2],[-217.4,190.0],[-220.1,189.9],[-220.0,192.8],[-225.4,193.1],[-225.4,194.1],[-236.2,194.6],[-235.9,202.0],[-226.5,202.8],[-226.3,204.3],[-219.0,204.3],[-219.1,206.0]],"a":3373},{"k":"grass","sp":null,"n":null,"p":[[499.8,-428.2],[504.9,-388.1],[473.5,-381.4],[455.7,-365.8],[457.0,-356.5],[626.3,-378.9],[632.5,-314.8],[644.5,-304.3],[668.3,-450.1]],"a":13081},{"k":"swimming_pool","sp":null,"n":"Swimming Pool","p":[[-40.2,-12.1],[-7.2,-16.6],[-3.2,17.1],[-7.8,17.6],[-36.2,21.0]],"a":1117},{"k":"college","sp":null,"n":"Ground","p":[[-313.7,-6.2],[-306.5,-17.2],[-289.6,-19.3],[-275.1,-20.6],[-240.3,-24.4],[-226.3,64.2],[-217.0,80.6],[-219.5,90.3],[-301.8,98.8],[-302.9,88.6],[-304.0,71.8]],"a":9016},{"k":"pitch","sp":"tennis","n":"Tennis Court","p":[[-178.7,-110.2],[-173.3,-74.3],[-152.4,-77.4],[-157.8,-113.2]],"a":764},{"k":"grass","sp":null,"n":null,"p":[[-125.5,125.3],[-120.9,111.0],[-127.6,102.4],[-117.7,101.4],[-109.4,100.6],[-102.4,169.4],[-117.0,169.9],[-117.0,166.9],[-117.0,163.5],[-118.6,161.0],[-125.3,155.4],[-132.2,155.6],[-138.1,156.7],[-146.8,146.0],[-153.7,146.7],[-153.5,143.9],[-147.3,142.4]],"a":1663},{"k":"grass","sp":null,"n":null,"p":[[453.9,164.8],[457.3,186.6],[468.1,184.8],[472.0,205.0],[508.0,216.8],[509.9,207.9],[493.4,209.6],[491.0,191.7],[509.6,187.6],[515.5,186.3],[512.7,156.1]],"a":2147},{"k":"grass","sp":null,"n":null,"p":[[-277.4,319.0],[-279.5,347.0],[-252.1,349.1],[-251.4,338.9],[-250.8,331.1],[-259.7,330.4],[-259.0,320.4]],"a":683},{"k":"pitch","sp":"tennis","n":"Tennis Court","p":[[-200.9,-107.1],[-195.6,-71.2],[-174.7,-74.3],[-180.1,-110.2]],"a":764},{"k":"parking","sp":null,"n":null,"p":[[-230.9,114.6],[-219.5,113.5],[-216.7,135.3],[-228.3,136.4]],"a":253},{"k":"grass","sp":null,"n":null,"p":[[353.1,-184.1],[349.2,-177.5],[356.3,-113.4],[367.2,-111.7],[472.2,-101.6],[479.7,-102.1],[469.3,-169.4],[397.6,-229.5]],"a":11399},{"k":"grass","sp":null,"n":null,"p":[[-514.8,358.8],[-481.7,358.6],[-481.6,373.3],[-514.7,373.5]],"a":487},{"k":"forest","sp":null,"n":null,"p":[[-583.4,-186.6],[-573.5,-57.7],[-558.7,-43.3],[-536.6,-51.3],[-517.0,-54.3],[-510.7,-65.7],[-498.4,-74.1],[-488.2,-77.0],[-461.9,-77.9],[-443.6,-71.1],[-423.1,-72.6],[-298.9,-90.6],[-301.2,-104.6],[-313.5,-133.8],[-317.7,-162.6],[-313.7,-179.5],[-313.9,-214.4],[-324.7,-214.8]],"a":34862},{"k":"parking","sp":null,"n":null,"p":[[-324.7,74.8],[-307.8,73.7],[-305.8,97.6],[-323.6,100.7]],"a":436},{"k":"grass","sp":null,"n":null,"p":[[-342.9,29.3],[-321.7,36.3],[-320.0,32.4],[-320.3,25.6],[-341.7,25.9]],"a":160},{"k":"grass","sp":null,"n":null,"p":[[-210.5,108.0],[-208.9,123.5],[-177.4,120.7],[-175.0,124.3],[-170.9,125.6],[-167.3,125.1],[-162.7,124.3],[-159.1,122.8],[-158.6,120.7],[-139.4,102.6]],"a":1025},{"k":"pitch","sp":"badminton","n":"Indoor Badminton Court","p":[[-104.2,-47.5],[-75.8,-51.2],[-74.9,-35.7],[-102.1,-33.6]],"a":414},{"k":"grass","sp":null,"n":null,"p":[[-463.9,384.8],[-463.9,394.6],[-442.7,409.0],[-326.7,397.3],[-330.5,376.6],[-332.3,357.9],[-335.4,354.8],[-332.2,296.9],[-330.5,268.0],[-472.6,281.7],[-528.9,291.1],[-527.0,312.4],[-488.8,312.0],[-488.8,308.2],[-478.8,306.0],[-428.2,305.7],[-428.2,313.7],[-419.8,309.6],[-410.2,309.5],[-410.1,313.9],[-404.7,313.9],[-404.5,341.5],[-408.1,341.6],[-408.1,346.7],[-418.7,346.8],[-418.6,359.6],[-415.4,359.6],[-415.2,384.5]],"a":14430},{"k":"grass","sp":null,"n":null,"p":[[-515.3,325.7],[-481.3,325.1],[-481.0,343.9],[-485.7,344.0],[-485.6,347.6],[-515.0,348.0]],"a":744},{"k":"pitch","sp":"basketball","n":"Volleyball","p":[[-122.4,-92.4],[-102.7,-95.2],[-98.3,-64.9],[-118.0,-62.1]],"a":610},{"k":"grass","sp":null,"n":null,"p":[[-393.3,58.4],[-387.7,54.5],[-386.0,58.2],[-382.9,55.8],[-379.4,63.4],[-378.2,62.6],[-374.4,67.3],[-370.0,70.2],[-371.9,73.8],[-382.0,68.1],[-388.3,63.8],[-391.9,60.7]],"a":154},{"k":"motorcycle_parking","sp":null,"n":null,"p":[[597.9,152.0],[618.2,153.5],[627.3,232.8],[580.1,214.5],[572.5,211.5]],"a":2699},{"k":"park","sp":null,"n":null,"p":[[83.6,-21.4],[99.3,-23.5],[109.3,49.9],[16.1,62.5],[12.9,38.9],[32.6,36.2],[32.7,37.3],[48.3,35.2],[48.7,37.9],[58.4,36.6],[58.0,33.9],[72.5,31.9],[72.2,29.7],[80.1,28.7],[79.8,26.6],[90.0,25.2]],"a":3005},{"k":"pitch","sp":"tennis","n":"Tennis Court","p":[[-50.2,-62.6],[-44.8,-26.8],[-27.3,-29.5],[-32.7,-65.3]],"a":640},{"k":"grass","sp":null,"n":null,"p":[[-316.7,164.3],[-309.5,164.6],[-310.9,166.8],[-310.5,178.1],[-305.1,177.3],[-297.0,176.9],[-297.2,183.4],[-305.9,186.2],[-306.4,189.7],[-311.6,190.3],[-309.2,198.2],[-307.2,199.4],[-302.0,198.1],[-301.6,199.6],[-293.2,197.7],[-291.8,202.3],[-312.6,210.7],[-316.1,207.4],[-317.9,200.2],[-319.3,190.5],[-319.9,185.1],[-320.3,181.0],[-320.2,174.7],[-320.1,169.1]],"a":637},{"k":"pitch","sp":"tennis","n":"Tennis Court","p":[[-28.8,-65.6],[-23.4,-29.8],[-5.9,-32.5],[-11.3,-68.3]],"a":641},{"k":"grass","sp":null,"n":null,"p":[[-386.6,36.9],[-383.7,44.1],[-378.7,51.3],[-373.6,57.5],[-370.2,60.9],[-365.5,53.9],[-368.3,51.9],[-366.9,49.2],[-374.4,46.4],[-373.3,44.1],[-377.7,42.4],[-384.3,35.2]],"a":189},{"k":"grass","sp":null,"n":null,"p":[[-201.7,163.8],[-199.2,163.8],[-195.8,165.8],[-192.5,168.4],[-195.8,169.1],[-195.8,176.0],[-191.5,176.0],[-192.0,179.9],[-195.1,182.4],[-198.1,184.4],[-199.7,186.0]],"a":126},{"k":"grass","sp":null,"n":null,"p":[[-319.1,326.1],[-320.1,345.5],[-294.2,346.8],[-293.2,327.5]],"a":503},{"k":"grass","sp":null,"n":null,"p":[[-442.2,204.2],[-432.4,268.3],[-361.1,263.7],[-364.0,253.0],[-367.4,250.4],[-369.4,240.4],[-360.0,229.6],[-348.7,220.5],[-326.5,246.4],[-347.6,263.8],[-310.2,258.2],[-316.7,225.1],[-318.3,217.3],[-320.0,207.6],[-322.5,200.4],[-324.2,191.1]],"a":7039},{"k":"pitch","sp":"multi","n":"Athletic Track/Synthetic Track","p":[[-533.4,-48.3],[-515.2,-51.8],[-507.1,-64.5],[-496.6,-70.4],[-484.4,-74.0],[-460.9,-73.8],[-444.7,-66.3],[-434.9,-56.0],[-426.5,-41.6],[-413.1,48.8],[-412.8,62.6],[-416.5,76.1],[-426.0,92.5],[-441.8,104.0],[-461.6,106.6],[-477.1,103.4],[-496.1,90.5],[-511.6,93.1],[-512.8,85.2],[-532.4,-41.6]],"a":16863},{"k":"grass","sp":null,"n":null,"p":[[-468.4,317.4],[-440.3,317.1],[-440.1,338.3],[-468.1,338.6]],"a":597},{"k":"pitch","sp":"volleyball","n":"Volleyball Court","p":[[-97.6,-92.5],[-94.7,-73.1],[-84.8,-74.5],[-87.7,-93.9]],"a":196},{"k":"pitch","sp":"tennis","n":"Tennis Court","p":[[-34.5,-102.3],[-29.1,-66.5],[-11.7,-69.2],[-17.0,-105.0]],"a":641},{"k":"park","sp":null,"n":null,"p":[[81.6,-41.9],[97.8,-43.8],[87.4,-110.0],[66.1,-111.8],[56.5,-112.9],[-6.3,-105.2],[-3.3,-83.6],[15.8,-86.6],[15.6,-88.4],[31.0,-90.6],[30.8,-92.9],[40.3,-94.1],[40.7,-91.3],[55.2,-93.4],[55.6,-91.1],[63.4,-92.2],[63.4,-89.7],[67.7,-90.5],[75.0,-91.7]],"a":2632},{"k":"park","sp":null,"n":"Nirvana Meditation Park","p":[[134.1,335.0],[269.0,316.8],[252.1,186.4],[248.2,152.0],[187.1,109.5],[116.4,110.1],[115.4,100.1],[60.4,108.4],[57.0,85.8],[-99.6,105.3],[-78.8,258.2],[59.7,242.5],[72.7,342.9]],"a":65228},{"k":"pitch","sp":"soccer","n":"Football Ground","p":[[-493.2,68.2],[-508.1,-30.1],[-440.1,-40.2],[-425.3,58.1]],"a":6832},{"k":"pitch","sp":"volleyball","n":"Volleyball Court","p":[[-81.5,-95.2],[-78.6,-75.8],[-68.8,-77.3],[-71.7,-96.7]],"a":196},{"k":"university","sp":null,"n":"Thapar Institute of Engineering and Technology","p":[[-47.8,369.5],[104.3,353.6],[328.6,322.9],[490.4,300.3],[643.4,280.1],[734.7,267.2],[624.6,9.0],[641.3,-134.6],[678.4,-454.1],[-732.6,-276.8],[-706.2,-27.5],[-694.2,82.4],[-683.6,160.1],[-668.6,308.9],[-668.1,314.3],[-655.9,437.3],[-654.1,449.5]],"a":994145},{"k":"grass","sp":null,"n":null,"p":[[-332.3,357.9],[-323.1,358.2],[-300.9,358.8],[-301.4,370.7],[-279.0,372.1],[-278.6,360.5],[-228.0,362.6],[-226.8,337.3],[-241.3,337.5],[-240.7,329.5],[-245.1,329.4],[-244.1,307.3],[-277.6,305.9],[-276.5,278.5],[-329.8,276.4],[-330.5,268.0],[-90.4,234.4],[-73.7,366.4],[-118.1,375.1],[-197.9,383.2],[-270.5,391.7],[-326.7,397.3],[-330.5,376.6]],"a":26324},{"k":"water","sp":null,"n":null,"p":[[43.8,178.1],[28.6,180.6],[24.8,178.8],[22.9,175.8],[21.7,172.4],[21.8,166.0],[23.3,160.9],[25.7,159.1],[31.4,159.1],[52.5,161.6],[53.9,159.5],[53.4,152.7],[48.0,151.6],[46.5,148.8],[47.6,145.1],[52.0,143.8],[55.8,145.3],[57.7,147.7],[56.6,152.6],[57.5,160.8],[58.9,161.7],[70.3,160.9],[73.6,161.5],[79.0,167.5],[83.9,177.5],[83.8,184.0],[82.6,191.8],[79.1,200.1],[69.5,213.8],[61.0,218.6],[51.6,219.0],[32.8,218.9],[23.9,216.5],[21.8,213.8],[20.9,210.6],[21.2,206.9],[23.0,203.5],[26.8,202.1],[29.4,202.1],[36.1,202.5],[42.7,205.3],[47.2,208.0],[53.4,208.6],[58.1,208.6],[63.2,205.2],[65.9,201.7],[66.4,196.2],[65.2,190.5],[62.7,184.8],[58.4,180.7],[54.3,178.3],[49.7,177.3]],"a":2251},{"k":"pitch","sp":"cricket","n":"Cricket Ground","p":[[-315.4,-162.7],[-312.2,-135.1],[-298.6,-110.7],[-276.7,-93.4],[-249.8,-85.7],[-222.0,-88.8],[-201.3,-99.8],[-202.1,-107.6],[-191.4,-109.3],[-180.0,-124.1],[-172.3,-150.8],[-175.4,-178.5],[-189.0,-202.8],[-210.9,-220.2],[-237.8,-227.8],[-265.7,-224.7],[-290.2,-211.2],[-307.6,-189.5]],"a":15641},{"k":"college","sp":null,"n":"Fete Area","p":[[-212.2,-29.0],[-193.6,-31.5],[-147.4,-38.3],[-133.4,63.7],[-138.5,75.6],[-146.1,78.9],[-209.8,81.9],[-217.4,72.6],[-221.6,62.1],[-234.5,-25.9]],"a":9785},{"k":"industrial","sp":null,"n":"Biogas Plant","p":[[-629.8,-221.7],[-664.4,-217.1],[-672.1,-274.2],[-630.2,-279.8],[-627.9,-262.5],[-635.2,-261.6]],"a":2139},{"k":"grass","sp":null,"n":null,"p":[[162.2,-41.8],[163.8,-30.0],[195.2,-34.1],[184.6,-114.3],[163.4,-111.5],[165.9,-93.1],[175.2,-94.4],[181.8,-44.4]],"a":1378},{"k":"grass","sp":null,"n":null,"p":[[-135.0,173.5],[-131.7,174.2],[-127.1,174.2],[-122.7,172.5],[-119.9,170.7],[-117.0,169.9],[-102.4,169.4],[-93.2,228.5],[-100.5,229.3],[-112.2,230.6],[-114.1,224.1],[-110.4,219.2],[-113.5,206.1],[-118.6,204.6],[-117.0,201.0],[-142.5,190.3],[-146.8,189.8],[-148.8,186.4],[-143.9,185.1]],"a":1612},{"k":"parking","sp":null,"n":null,"p":[[628.4,180.5],[669.7,167.5],[691.9,233.1],[631.6,239.6]],"a":3292},{"k":"grass","sp":null,"n":null,"p":[[-471.0,350.3],[-429.9,349.7],[-429.6,372.5],[-470.7,373.0]],"a":937},{"k":"grass","sp":null,"n":null,"p":[[-244.3,153.4],[-234.0,149.0],[-234.8,147.3],[-229.2,145.0],[-232.9,136.4],[-238.3,138.7],[-239.0,137.1],[-248.7,141.2],[-253.1,132.7],[-243.8,127.7],[-244.8,126.3],[-239.6,123.2],[-243.9,114.4],[-250.4,118.0],[-250.9,117.4],[-259.9,122.3],[-260.7,120.8],[-265.0,122.6],[-266.9,118.9],[-267.1,117.1],[-267.0,115.3],[-265.5,113.9],[-263.9,113.0],[-233.2,110.0],[-232.3,111.1],[-229.0,137.2],[-216.1,135.9],[-218.6,113.0],[-222.2,112.9],[-224.7,111.7],[-224.9,110.2],[-223.9,108.7],[-221.4,108.3],[-218.5,108.8],[-216.7,110.7],[-212.2,144.2],[-214.2,151.3],[-217.4,160.4],[-218.1,167.7],[-219.1,166.4],[-223.1,159.2],[-229.5,160.5],[-229.9,158.6],[-240.9,161.3]],"a":1203},{"k":"parking","sp":null,"n":null,"p":[[379.6,34.3],[381.1,48.0],[394.3,46.2],[394.7,49.3],[471.2,38.8],[473.7,23.3]],"a":1439},{"k":"pitch","sp":"tennis","n":"Tennis Court","p":[[-173.2,-73.7],[-167.8,-37.9],[-146.9,-41.0],[-152.3,-76.8]],"a":764},{"k":"pitch","sp":"tennis","n":"Tennis Court","p":[[-55.3,-99.3],[-50.0,-63.4],[-32.5,-66.1],[-37.9,-102.0]],"a":640},{"k":"parking","sp":null,"n":null,"p":[[256.5,56.2],[258.2,67.9],[334.6,57.0],[332.9,45.3]],"a":910},{"k":"parking","sp":null,"n":null,"p":[[-562.7,112.3],[-538.8,108.6],[-542.8,83.3],[-566.7,87.0]],"a":618},{"k":"grass","sp":null,"n":null,"p":[[405.8,217.5],[415.0,216.5],[415.0,213.4],[422.5,212.7],[432.8,211.9],[433.8,218.5],[443.4,217.8],[468.9,232.9],[473.3,255.1],[446.5,259.2],[445.7,254.6],[413.2,260.0]],"a":2317},{"k":"grass","sp":null,"n":null,"p":[[-195.6,219.9],[-188.8,221.0],[-163.8,217.3],[-160.2,213.5],[-156.6,215.0],[-152.7,214.8],[-147.6,214.0],[-145.0,212.2],[-115.3,227.5],[-114.7,232.9],[-192.5,243.8],[-193.0,239.8]],"a":1583},{"k":"park","sp":null,"n":null,"p":[[4.9,-20.1],[78.0,-30.0],[78.8,-24.7],[5.6,-14.8]],"a":394},{"k":"grass","sp":null,"n":null,"p":[[-399.8,28.9],[-400.2,39.0],[-399.0,46.2],[-395.8,54.9],[-389.0,51.1],[-391.9,47.4],[-389.6,46.2],[-394.7,40.0],[-393.3,39.2],[-394.7,35.7],[-395.8,30.2],[-395.9,28.7]],"a":156},{"k":"park","sp":null,"n":null,"p":[[9.6,-31.0],[77.1,-40.8],[74.8,-55.9],[69.0,-55.0],[69.2,-53.6],[61.6,-52.4],[61.9,-50.3],[46.6,-48.0],[46.9,-46.3],[37.0,-44.8],[36.6,-47.4],[21.0,-45.1],[20.8,-46.1],[7.7,-44.1]],"a":844},{"k":"grass","sp":null,"n":null,"p":[[-311.3,119.4],[-277.4,115.1],[-274.1,117.4],[-272.7,120.0],[-270.7,138.0],[-276.8,140.1],[-275.4,128.7],[-277.2,124.5],[-288.5,121.6],[-288.9,122.7],[-297.2,120.7],[-297.8,122.5],[-304.7,120.9],[-307.1,131.0],[-301.4,132.6],[-301.8,134.3],[-295.3,136.6],[-296.9,143.5],[-304.2,143.1],[-304.5,144.5],[-310.2,143.9],[-311.3,154.8],[-305.1,155.7],[-305.1,157.3],[-298.8,158.5],[-299.1,160.8],[-316.0,158.2],[-311.8,125.0]],"a":620},{"k":"fountain","sp":null,"n":"Central Fountain","p":[[-509.2,229.9],[-507.1,229.2],[-505.3,228.4],[-503.3,227.1],[-502.0,225.2],[-501.1,222.8],[-501.0,220.5],[-501.0,217.6],[-501.3,215.8],[-502.4,213.4],[-503.7,212.0],[-505.7,210.9],[-507.9,210.3],[-509.9,210.0],[-511.9,210.1],[-513.9,210.8],[-515.0,211.7],[-516.3,212.7],[-517.1,213.8],[-518.0,215.3],[-518.5,217.3],[-518.8,218.8],[-519.1,220.8],[-518.6,223.0],[-518.0,225.0],[-517.1,227.2],[-515.8,228.7],[-513.9,229.7],[-511.8,230.2]],"a":293},{"k":"park","sp":null,"n":"SBOP lawns","p":[[375.4,219.3],[323.4,226.4],[354.1,303.2],[389.6,295.0],[384.6,255.4],[380.1,219.9]],"a":3681},{"k":"residential","sp":null,"n":"Staff Quarters","p":[[128.4,-309.3],[207.4,-337.4],[348.5,-355.8],[417.1,-283.7],[394.7,-239.5],[357.5,-196.8],[272.8,-144.1],[235.5,-129.0],[148.7,-119.3]],"a":47755},{"k":"grass","sp":null,"n":null,"p":[[-29.5,287.2],[-25.9,318.7],[25.9,312.9],[22.4,281.4]],"a":1655},{"k":"pitch","sp":"tennis","n":"Tennis Court","p":[[-195.4,-70.5],[-190.0,-34.6],[-169.2,-37.7],[-174.6,-73.6]],"a":764},{"k":"grass","sp":null,"n":null,"p":[[-363.4,56.9],[-367.4,63.0],[-362.2,65.9],[-356.4,69.1],[-350.8,70.2],[-342.7,71.5],[-341.4,68.8],[-348.6,66.5],[-353.2,61.5],[-354.9,63.3],[-358.1,57.1],[-360.4,59.8]],"a":152}],"poi":[{"n":"Shadow","k":"hairdresser","x":-341.6,"z":48.2},{"n":"Dessert Club","k":"ice_cream","x":-366.2,"z":37.5},{"n":"Honey","k":"cafe","x":-393.1,"z":11.5},{"n":"Back Gate","k":null,"x":-680.2,"z":157.7},{"n":"Rudra Enterprise","k":"marketplace","x":-327.9,"z":53.5},{"n":"Stationary Store","k":"stationery","x":-353.6,"z":44.3},{"n":"Sips and Bites","k":"restaurant","x":-379.8,"z":25.4},{"n":"Waterbody Cafe","k":"fast_food","x":358.8,"z":-69.0},{"n":"Dirghayu Ayurvedic Hospital and Panchakarma Centre","k":"hospital","x":27.2,"z":-350.7},{"n":"TSLAS Canteen","k":"fast_food","x":519.1,"z":-263.9},{"n":"Iqbal Juice Corner","k":"fast_food","x":-388.6,"z":16.8},{"n":"Stationary","k":"stationery","x":362.9,"z":212.5},{"n":"Ahaar","k":"restaurant","x":574.4,"z":158.7},{"n":"Pizza Nation","k":"restaurant","x":-375.3,"z":30.1},{"n":"Bombay Munchery","k":"cafe","x":-402.8,"z":-5.5},{"n":"Fashion Point","k":"beauty","x":-348.1,"z":46.6},{"n":"Chai Nagri","k":"cafe","x":-370.8,"z":34.6},{"n":"Kabir's Store","k":"supermarket","x":-360.7,"z":39.9},{"n":"LT Area","k":null,"x":361.0,"z":-110.2},{"n":"SBI","k":"bank","x":415.2,"z":203.3},{"n":"Wrapchik","k":"restaurant","x":-396.2,"z":6.9}],"origin":{"lat":30.35445,"lng":76.3662,"mlat":110574.0,"mlon":96059.77}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ============================================================================
+   ThaparVerse — Thapar Institute of Engineering & Technology, Patiala, in 3D.
+
+   Every building footprint, road centreline, sports pitch, lawn and water body
+   in this scene comes from OpenStreetMap survey data of the actual campus
+   (bbox 30.3501–30.3586 N, 76.3585–76.3740 E), projected to metres about
+   30.35445 N / 76.36620 E. Nothing is placed by hand.
+   Building HEIGHTS are the one inference: OSM gives building:levels for some
+   buildings; the rest are estimated from footprint size and use.
+   OSM data © OpenStreetMap contributors, ODbL.
+   ============================================================================ */
+const DATA = JSON.parse(document.getElementById('campusdata').textContent);
+const BLD = DATA.b, ROADS = DATA.r, AREAS = DATA.a, POIS = DATA.poi, ORG = DATA.origin;
+
+const CAT = {
+  academic:   {c:'#4ea3ff', label:'Academic'},
+  residential:{c:'#ffb03a', label:'Hostels'},
+  dining:     {c:'#3ddc97', label:'Food'},
+  innovation: {c:'#b48cff', label:'Innovation'},
+  admin:      {c:'#ff5a3c', label:'Administration'},
+  event:      {c:'#ff7ab8', label:'Events'},
+  religious:  {c:'#ffd166', label:'Faith'},
+  faculty:    {c:'#8fa9c9', label:'Staff housing'},
+  service:    {c:'#9fb0c6', label:'Services'},
+  sport:      {c:'#7fe3d4', label:'Sports'},
+  other:      {c:'#7a8798', label:'Other'}
+};
+
+/* ═══════════════════════════ THREE bootstrap ══════════════════════════════ */
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0f1220);
-const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 5000);
-camera.position.set(60, 60, 60);
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+scene.fog = new THREE.FogExp2(0xb9cde2, 0.00085);
+const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.85));
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-document.body.appendChild(renderer.domElement);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.02;
+document.getElementById('app').appendChild(renderer.domElement);
+const camera = new THREE.PerspectiveCamera(46, innerWidth/innerHeight, 1, 8000);
 
-scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-const sun = new THREE.DirectionalLight(0xffffff, 1.2);
-sun.position.set(50, 100, 30);
-scene.add(sun);
+/* sky */
+const skyU = {
+  top:{value:new THREE.Color('#2f6fd0')}, bottom:{value:new THREE.Color('#c3d9ef')},
+  sunPos:{value:new THREE.Vector3(1,1,1)}, sunCol:{value:new THREE.Color('#fff2d0')}, glow:{value:0.55}
+};
+const sky = new THREE.Mesh(new THREE.SphereGeometry(3600,40,24), new THREE.ShaderMaterial({
+  side:THREE.BackSide, depthWrite:false, uniforms:skyU,
+  vertexShader:'varying vec3 vP; void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec3 vP; uniform vec3 top,bottom,sunPos,sunCol; uniform float glow;
+    void main(){ vec3 d=normalize(vP); float h=clamp(d.y*1.25+0.16,0.,1.);
+      vec3 c=mix(bottom,top,pow(h,0.72));
+      float s=max(dot(d,normalize(sunPos)),0.);
+      c+=sunCol*pow(s,22.)*1.35*glow; c+=sunCol*pow(s,3.2)*0.30*glow;
+      gl_FragColor=vec4(c,1.);}`
+}));
+scene.add(sky);
 
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
+const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x4a4337, 0.58); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0d8, 2.3);
+sun.castShadow = true; sun.shadow.mapSize.set(2048,2048);
+const SR = 340;
+sun.shadow.camera.left=-SR; sun.shadow.camera.right=SR; sun.shadow.camera.top=SR; sun.shadow.camera.bottom=-SR;
+sun.shadow.camera.near=20; sun.shadow.camera.far=2000; sun.shadow.bias=-0.0007; sun.shadow.normalBias=0.9;
+scene.add(sun, sun.target);
+let shadowR = SR;
+const fill = new THREE.DirectionalLight(0x93b5e8, 0.32); fill.position.set(-300,220,-260); scene.add(fill);
 
-const info = await fetch('data/buildings.json').then(r => r.json());
-const clickable = [];
+/* ═══════════════════════ procedural textures ═════════════════════════════ */
+const T = {};
+function cv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+function grain(x,w,h,a){const im=x.getImageData(0,0,w,h),d=im.data;
+  for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*a;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}x.putImageData(im,0,0);}
 
-const draco = new DRACOLoader();
-draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
-const loader = new GLTFLoader();
-loader.setDRACOLoader(draco);
+/* one floor tall x 4 window bays wide -> tiles over any facade */
+const STYLES = {
+  brick:   {wall:'#a9674c', win:'#2d5273', lit:.45, sill:'#efe6d6', band:'#e8ded0', rough:.85},
+  plain:   {wall:'#d6cfc1', win:'#2b4a66', lit:.4,  sill:'#fbf7ef', band:'#f2ece1', rough:.88},
+  modern:  {wall:'#c9ced5', win:'#27486b', lit:.5,  sill:'#ffffff', band:'#eef2f6', rough:.7},
+  glass:   {wall:'#6d8dae', win:'#2a6796', lit:.55, sill:'#dfeaf3', band:'#cfe0ee', rough:.28},
+  hostel:  {wall:'#c99a72', win:'#2e4c68', lit:.6,  sill:'#f0e6d5', band:'#eadfc9', rough:.86},
+  tower:   {wall:'#b9bec6', win:'#25517d', lit:.62, sill:'#ffffff', band:'#e6ebf1', rough:.6},
+  library: {wall:'#b06a45', win:'#2b6a9b', lit:.5,  sill:'#f6f1e7', band:'#f0e6d6', rough:.75},
+  auditorium:{wall:'#c9b79a', win:'#2a4964', lit:.35, sill:'#f8f3e8', band:'#efe6d4', rough:.82},
+  colonnade:{wall:'#e0d7c4', win:'#33506a', lit:.35, sill:'#fffaf0', band:'#fff7e8', rough:.86},
+  theatre: {wall:'#b78a6a', win:'#2b4762', lit:.4,  sill:'#f1e9dc', band:'#e9dfcd', rough:.86},
+  shops:   {wall:'#d3c2a4', win:'#2b4a63', lit:.7,  sill:'#fbf6ec', band:'#f5ecdb', rough:.88},
+  foodcourt:{wall:'#cc8557', win:'#2a4761', lit:.75, sill:'#fff3e2', band:'#ffe9cf', rough:.85},
+  temple:  {wall:'#e8dcc3', win:'#3a5a76', lit:.3,  sill:'#fffdf5', band:'#fff6e0', rough:.9},
+  shed:    {wall:'#9aa0a6', win:'#31536f', lit:.25, sill:'#e4e8ec', band:'#d6dbe0', rough:.92},
+  oat:     {wall:'#bdae95', win:'#33506a', lit:.2,  sill:'#f0e9da', band:'#e6ddc8', rough:.9}
+};
 
-loader.load('models/campus.glb', gltf => {
-  scene.add(gltf.scene);
-  gltf.scene.traverse(o => { if (o.isMesh && info[o.name]) clickable.push(o); });
-  const box = new THREE.Box3().setFromObject(gltf.scene);
-  controls.target.copy(box.getCenter(new THREE.Vector3()));
-  document.getElementById('msg').textContent = 'Hover a building';
-}, undefined, () => {
-  document.getElementById('msg').textContent = 'Could not load models/campus.glb. Export your Blender model there.';
-});
-
-const ray = new THREE.Raycaster();
-const mouse = new THREE.Vector2();
-const tip = document.getElementById('tip');
-let hovered = null;
-
-addEventListener('pointermove', e => {
-  mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-  ray.setFromCamera(mouse, camera);
-  const hit = ray.intersectObjects(clickable, false)[0];
-  if (hovered && (!hit || hit.object !== hovered)) {
-    hovered.material.emissive?.set(0x000000);
-    hovered = null;
-    tip.style.display = 'none';
+function facadeTex(key, night){
+  const ck = key+(night?'_n':'_d');
+  if(T[ck]) return T[ck];
+  const S = STYLES[key] || STYLES.plain;
+  const W=512,H=160, c=cv(W,H), x=c.getContext('2d');
+  const ec=cv(W,H), ex=ec.getContext('2d'); ex.fillStyle='#000'; ex.fillRect(0,0,W,H);
+  x.fillStyle=S.wall; x.fillRect(0,0,W,H);
+  for(let i=0;i<500;i++){x.fillStyle='rgba(0,0,0,'+(Math.random()*.045)+')';x.fillRect(Math.random()*W,Math.random()*H,10+Math.random()*24,4);}
+  grain(x,W,H,20);
+  // floor slab band at the bottom of the tile
+  x.fillStyle=S.band; x.fillRect(0,0,W,13);
+  x.fillStyle='rgba(0,0,0,.18)'; x.fillRect(0,13,W,3);
+  const bays=4, bw=W/bays, ww=bw*.60, wh=H*.50, oy=H*.30;
+  for(let i=0;i<bays;i++){
+    const px=i*bw+(bw-ww)/2, py=oy;
+    x.fillStyle='rgba(0,0,0,.30)'; x.fillRect(px-3,py-3,ww+6,wh+6);
+    const lit = night && Math.random()<S.lit;
+    const g=x.createLinearGradient(px,py,px+ww,py+wh);
+    if(lit){g.addColorStop(0,'#ffd89a');g.addColorStop(1,'#ffa94d');}
+    else{g.addColorStop(0,S.win);g.addColorStop(.45,'#7fb6dd');g.addColorStop(1,S.win);}
+    x.fillStyle=g; x.fillRect(px,py,ww,wh);
+    x.fillStyle='rgba(255,255,255,'+(lit?.05:.16)+')';
+    x.beginPath();x.moveTo(px,py+wh);x.lineTo(px+ww*.55,py);x.lineTo(px+ww*.82,py);x.lineTo(px+ww*.27,py+wh);x.fill();
+    x.fillStyle='rgba(22,24,28,.55)'; x.fillRect(px+ww/2-1.2,py,2.4,wh);
+    x.strokeStyle='rgba(255,255,255,.85)'; x.lineWidth=2.6; x.strokeRect(px,py,ww,wh);
+    x.fillStyle=S.sill; x.fillRect(px-4,py+wh,ww+8,4);
+    if(lit){ const eg=ex.createLinearGradient(px,py,px+ww,py+wh);
+      eg.addColorStop(0,'#ffd89a'); eg.addColorStop(1,'#ff9f45');
+      ex.fillStyle=eg; ex.fillRect(px,py,ww,wh);
+      ex.fillStyle='rgba(0,0,0,.6)'; ex.fillRect(px+ww/2-1.2,py,2.4,wh);
+    }
   }
-  if (hit) {
-    hovered = hit.object;
-    hovered.material.emissive?.set(0x224488);
-    const d = info[hovered.name];
-    tip.innerHTML = `<b>${d.name}</b>${d.description}<br><small>${d.details}</small>`;
-    tip.style.display = 'block';
-    tip.style.left = e.clientX + 14 + 'px';
-    tip.style.top = e.clientY + 14 + 'px';
+  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8;
+  const e=new THREE.CanvasTexture(ec); e.encoding=THREE.sRGBEncoding; e.wrapS=e.wrapT=THREE.RepeatWrapping;
+  T[ck]=t; T[ck+'_e']=e; return t;
+}
+function emisTex(key,night){return T[key+(night?'_n':'_d')+'_e'];}
+
+function groundTex(){
+  if(T.g) return T.g;
+  const S=512,c=cv(S,S),x=c.getContext('2d');
+  x.fillStyle='#5b7f47'; x.fillRect(0,0,S,S);
+  for(let i=0;i<11000;i++){const r=Math.random();
+    x.fillStyle=r>.66?'rgba(126,163,94,.5)':r>.33?'rgba(71,104,58,.5)':'rgba(96,133,70,.45)';
+    x.fillRect(Math.random()*S,Math.random()*S,3+Math.random()*8,2+Math.random()*4);}
+  for(let i=0;i<50;i++){const g=x.createRadialGradient(Math.random()*S,Math.random()*S,0,Math.random()*S,Math.random()*S,40+Math.random()*90);
+    g.addColorStop(0,'rgba(135,170,95,.15)');g.addColorStop(1,'rgba(135,170,95,0)');x.fillStyle=g;x.fillRect(0,0,S,S);}
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(90,90);t.anisotropy=8;
+  T.g=t;return t;
+}
+function asphaltTex(marked){
+  const k = marked ? 'am' : 'a';
+  if(T[k]) return T[k];
+  const S=256,c=cv(S,S),x=c.getContext('2d');
+  x.fillStyle='#343a44';x.fillRect(0,0,S,S); grain(x,S,S,22);
+  for(let i=0;i<320;i++){x.fillStyle='rgba(255,255,255,'+(Math.random()*.05)+')';x.fillRect(Math.random()*S,Math.random()*S,2,2);}
+  x.fillStyle='rgba(225,230,238,0.42)'; x.fillRect(4,0,4,S); x.fillRect(S-8,0,4,S);
+  if(marked){
+    x.fillStyle='rgba(255,224,130,0.78)';
+    for(let y=12;y<S;y+=48) x.fillRect(S/2-3,y,6,24);
+  }
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,18);t.anisotropy=8;
+  T[k]=t;return t;
+}
+
+/* ═════════════════════════ geometry helpers ══════════════════════════════ */
+function ringArea(p){let a=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1];}return a/2;}
+function shapeFrom(ring, holes){
+  const s=new THREE.Shape();
+  ring.forEach((p,i)=> i? s.lineTo(p[0],-p[1]) : s.moveTo(p[0],-p[1]));
+  s.closePath();
+  if(holes) holes.forEach(h=>{ const pa=new THREE.Path();
+    h.forEach((p,i)=> i? pa.lineTo(p[0],-p[1]) : pa.moveTo(p[0],-p[1]));
+    pa.closePath(); s.holes.push(pa); });
+  return s;
+}
+/* flat polygon mesh lying on the ground */
+function flatPoly(ring, y, mat, holes){
+  const g=new THREE.ShapeGeometry(shapeFrom(ring,holes));
+  const m=new THREE.Mesh(g,mat); m.rotation.x=-Math.PI/2; m.position.y=y; m.receiveShadow=true;
+  return m;
+}
+/* wall band between y0 and y1 along a ring; outward=true faces away from centre */
+function pushWalls(ring, y0, y1, outward, cen, P,N,U,I, tileW, tileH, vOff){
+  let dist=0;
+  for(let i=0;i<ring.length;i++){
+    const a=ring[i], b=ring[(i+1)%ring.length];
+    const dx=b[0]-a[0], dz=b[1]-a[1], L=Math.hypot(dx,dz);
+    if(L<0.05) continue;
+    let nx=dz/L, nz=-dx/L;
+    const mx=(a[0]+b[0])/2-cen[0], mz=(a[1]+b[1])/2-cen[1];
+    const facingOut = (nx*mx+nz*mz) > 0;
+    if(facingOut !== outward){ nx=-nx; nz=-nz; }
+    const base=P.length/3;
+    // v0 a-bottom, v1 b-bottom, v2 b-top, v3 a-top
+    P.push(a[0],y0,a[1], b[0],y0,b[1], b[0],y1,b[1], a[0],y1,a[1]);
+    for(let k=0;k<4;k++) N.push(nx,0,nz);
+    const u0=dist/tileW, u1=(dist+L)/tileW, v0=(y0+vOff)/tileH, v1=(y1+vOff)/tileH;
+    U.push(u0,v0, u1,v0, u1,v1, u0,v1);
+    // choose winding so the face normal matches n
+    const cross = dx*nz - dz*nx;   // sign tells orientation
+    if(cross > 0) I.push(base,base+1,base+2, base,base+2,base+3);
+    else          I.push(base,base+2,base+1, base,base+3,base+2);
+    dist += L;
+  }
+}
+function geoFrom(P,N,U,I){
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));
+  g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
+  g.setIndex(I); g.computeBoundingSphere(); g.computeBoundingBox();
+  return g;
+}
+function centroidOf(ring){
+  let a=0,cx=0,cz=0;
+  for(let i=0;i<ring.length;i++){const p=ring[i],q=ring[(i+1)%ring.length];
+    const cr=p[0]*q[1]-q[0]*p[1]; a+=cr; cx+=(p[0]+q[0])*cr; cz+=(p[1]+q[1])*cr;}
+  if(Math.abs(a)<1e-6){let sx=0,sz=0;ring.forEach(p=>{sx+=p[0];sz+=p[1];});return [sx/ring.length,sz/ring.length];}
+  a*=.5; return [cx/(6*a), cz/(6*a)];
+}
+
+/* ═══════════════════════════ ground & land ═══════════════════════════════ */
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),
+  new THREE.MeshStandardMaterial({map:groundTex(), roughness:1}));
+ground.rotation.x=-Math.PI/2; ground.position.y=-0.25; ground.receiveShadow=true; scene.add(ground);
+
+const AMAT = {
+  campus:  new THREE.MeshStandardMaterial({color:0x7d9a5e, roughness:1}),
+  grass:   new THREE.MeshStandardMaterial({color:0x6f9a52, roughness:1}),
+  park:    new THREE.MeshStandardMaterial({color:0x5d8c46, roughness:1}),
+  forest:  new THREE.MeshStandardMaterial({color:0x3f6b36, roughness:1}),
+  college: new THREE.MeshStandardMaterial({color:0x86a361, roughness:1}),
+  residential:new THREE.MeshStandardMaterial({color:0x8a9a78, roughness:1}),
+  parking: new THREE.MeshStandardMaterial({color:0x585d64, roughness:.95}),
+  motorcycle_parking:new THREE.MeshStandardMaterial({color:0x585d64, roughness:.95}),
+  industrial:new THREE.MeshStandardMaterial({color:0x7b7b74, roughness:1}),
+  water:   new THREE.MeshStandardMaterial({color:0x2d6a9c, roughness:.12, metalness:.55}),
+  swimming_pool:new THREE.MeshStandardMaterial({color:0x2fa4c8, roughness:.1, metalness:.5}),
+  fountain:new THREE.MeshStandardMaterial({color:0x3f9ec4, roughness:.1, metalness:.5}),
+  tennis:  new THREE.MeshStandardMaterial({color:0x2a6f8e, roughness:.95}),
+  turf:    new THREE.MeshStandardMaterial({color:0x4e8c3f, roughness:1}),
+  track:   new THREE.MeshStandardMaterial({color:0xa4472f, roughness:.95}),
+  court:   new THREE.MeshStandardMaterial({color:0x8a5a3c, roughness:.95})
+};
+const greenPolys = [];    // for tree scattering
+let campusRing = null;
+
+AREAS.sort((a,b)=> b.a - a.a).forEach(A=>{
+  let mat=null, y=0.05;
+  if(A.k==='university'){ mat=AMAT.campus; y=0.02; campusRing=A.p; }
+  else if(A.k==='pitch'){
+    const sp=(A.sp||'').toLowerCase(), n=(A.n||'').toLowerCase();
+    if(sp.includes('tennis')||n.includes('tennis')) mat=AMAT.tennis;
+    else if(n.includes('track')||sp.includes('athletic')) mat=AMAT.track;
+    else if(n.includes('volley')||n.includes('badminton')||n.includes('basket')) mat=AMAT.court;
+    else mat=AMAT.turf;
+    y=0.10;
+  }
+  else mat = AMAT[A.k] || AMAT.grass;
+  if(!mat) return;
+  if(A.k==='water'||A.k==='swimming_pool'||A.k==='fountain') y=0.09;
+  if(A.k==='parking'||A.k==='motorcycle_parking') y=0.11;
+  scene.add(flatPoly(A.p, y, mat));
+  if(['grass','park','forest','college','campus','university'].includes(A.k) && A.a>900)
+    greenPolys.push({p:A.p, dens: A.k==='forest'?0.0055 : A.k==='park'?0.0026 : A.k==='university'?0.00035 : 0.0012});
+});
+
+/* boundary wall along the campus outline */
+if(campusRing){
+  const P=[],N=[],U=[],I=[];
+  pushWalls(campusRing, 0, 2.6, true, centroidOf(campusRing), P,N,U,I, 6, 2.6, 0);
+  pushWalls(campusRing, 0, 2.6, false, centroidOf(campusRing), P,N,U,I, 6, 2.6, 0);
+  const w=new THREE.Mesh(geoFrom(P,N,U,I), new THREE.MeshStandardMaterial({color:0xb08a63, roughness:.92}));
+  w.castShadow=true; w.receiveShadow=true; scene.add(w);
+}
+
+/* ═══════════════════════════════ roads ═══════════════════════════════════ */
+function ribbon(pts, width, y, mat){
+  const P=[],N=[],U=[],I=[]; let dist=0;
+  for(let i=0;i<pts.length;i++){
+    const p=pts[i], pr=pts[Math.max(0,i-1)], nx2=pts[Math.min(pts.length-1,i+1)];
+    let dx=nx2[0]-pr[0], dz=nx2[1]-pr[1]; const L=Math.hypot(dx,dz)||1; dx/=L; dz/=L;
+    const nx=-dz*width/2, nz=dx*width/2;
+    P.push(p[0]+nx,y,p[1]+nz, p[0]-nx,y,p[1]-nz);
+    N.push(0,1,0, 0,1,0);
+    if(i>0) dist += Math.hypot(p[0]-pts[i-1][0], p[1]-pts[i-1][1]);
+    U.push(0,dist/8, 1,dist/8);
+  }
+  for(let i=0;i<pts.length-1;i++){const a=i*2;I.push(a,a+2,a+1, a+1,a+2,a+3);}
+  const m=new THREE.Mesh(geoFrom(P,N,U,I), mat); m.receiveShadow=true; return m;
+}
+const roadMat = new THREE.MeshStandardMaterial({map:asphaltTex(true), roughness:.90, color:0xe2e6ec, side:THREE.DoubleSide});
+const laneMat = new THREE.MeshStandardMaterial({map:asphaltTex(false), roughness:.92, color:0xd8dde4, side:THREE.DoubleSide});
+const curbMat = new THREE.MeshStandardMaterial({color:0x9aa0aa, roughness:.95, side:THREE.DoubleSide});
+const pathMat = new THREE.MeshStandardMaterial({color:0xd1c1a5, roughness:.95, side:THREE.DoubleSide});
+const mainRoads = [];
+ROADS.forEach(r=>{
+  if(r.p.length<2) return;
+  const isPath = r.t==='p';
+  if(!isPath){
+    scene.add(ribbon(r.p, r.w+1.2, 0.16, curbMat));
+    scene.add(ribbon(r.p, r.w, 0.21, r.w>=6.0 ? roadMat : laneMat));
+    if(r.w>=5.5) mainRoads.push(r.p);
+  } else {
+    scene.add(ribbon(r.p, r.w, 0.25, pathMat));
   }
 });
 
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+/* ══════════════════════════════ buildings ════════════════════════════════ */
+const wallMats = {}, emisOn = {v:false};
+function wallMat(style){
+  if(wallMats[style]) return wallMats[style];
+  const S = STYLES[style] || STYLES.plain;
+  const m = new THREE.MeshStandardMaterial({map:facadeTex(style,false), roughness:S.rough, metalness:style==='glass'||style==='tower'?.22:.03});
+  m.userData.style=style; wallMats[style]=m; return m;
+}
+const roofMat = new THREE.MeshStandardMaterial({color:0x7c7a73, roughness:.95});
+const paraMat = new THREE.MeshStandardMaterial({color:0xe6e0d2, roughness:.9});
+const kitMat  = new THREE.MeshStandardMaterial({color:0xb8bcc2, roughness:.7, metalness:.25});
+const tankMat = new THREE.MeshStandardMaterial({color:0x2d6a93, roughness:.8});
+
+const KIT = {stair:new THREE.BoxGeometry(5.5,3.2,5.5), tank:new THREE.CylinderGeometry(1.5,1.5,2.4,10), ac:new THREE.BoxGeometry(2.4,1.2,2)};
+const TILE_W = 16.8, TILE_H = 3.5;
+const items = [];           // interactive buildings
+const pickables = [];
+const bldRoot = new THREE.Group(); scene.add(bldRoot);
+
+BLD.forEach(b=>{
+  const ring=b.p, holes = b.hole?[b.hole]:null;
+  const cen=[b.x,b.z], h=b.h;
+  const P=[],N=[],U=[],I=[];
+  pushWalls(ring, 0, h, true, cen, P,N,U,I, TILE_W, TILE_H, 0);
+  if(holes) holes.forEach(hr=> pushWalls(hr, 0, h, false, centroidOf(hr), P,N,U,I, TILE_W, TILE_H, 0));
+  const wallGeo = geoFrom(P,N,U,I);
+  const walls = new THREE.Mesh(wallGeo, wallMat(b.st));
+  walls.castShadow=true; walls.receiveShadow=true;
+
+  // roof + parapet merged into one "concrete" mesh
+  const P2=[],N2=[],U2=[],I2=[];
+  pushWalls(ring, h, h+1.05, true, cen, P2,N2,U2,I2, 6, 6, 0);
+  if(holes) holes.forEach(hr=> pushWalls(hr, h, h+1.05, false, centroidOf(hr), P2,N2,U2,I2, 6,6,0));
+  const para = new THREE.Mesh(geoFrom(P2,N2,U2,I2), paraMat);
+  para.castShadow=true; para.receiveShadow=true;
+
+  const roof = flatPoly(ring, h+0.06, roofMat, holes);
+  roof.castShadow=false; roof.receiveShadow=true;
+
+  const g = new THREE.Group();
+  g.add(walls, para, roof);
+
+  // roof kit for bigger buildings
+  if(b.a>800){
+    const n = Math.min(3, 1+Math.floor(b.a/2200));
+    for(let i=0;i<n;i++){
+      const ang=Math.random()*6.283, rad=Math.sqrt(Math.random())*Math.sqrt(b.a)*0.22;
+      const px=b.x+Math.cos(ang)*rad, pz=b.z+Math.sin(ang)*rad;
+      if(i===0){
+        const st=new THREE.Mesh(KIT.stair, paraMat);
+        st.position.set(px,h+1.6,pz); st.castShadow=true; g.add(st);
+      }else if(i===1){
+        const tk=new THREE.Mesh(KIT.tank, tankMat);
+        tk.position.set(px,h+1.3,pz); tk.castShadow=true; g.add(tk);
+      }else{
+        const ac=new THREE.Mesh(KIT.ac, kitMat);
+        ac.position.set(px,h+0.7,pz); ac.castShadow=true; g.add(ac);
+      }
+    }
+  }
+  bldRoot.add(g);
+
+  const rec = {d:b, grp:g, walls, geo:wallGeo, named:!!b.n};
+  items.push(rec);
+  if(b.n){ walls.userData.rec=rec; para.userData.rec=rec; roof.userData.rec=rec; pickables.push(walls,para,roof); }
 });
 
-renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+/* pins over named buildings */
+const pinTex={};
+function pin(color){
+  if(!pinTex[color]){
+    const S=128,c=cv(S,S),x=c.getContext('2d'); x.translate(S/2,S/2);
+    const g=x.createRadialGradient(0,0,2,0,0,52);
+    g.addColorStop(0,color);g.addColorStop(.35,color+'cc');g.addColorStop(1,color+'00');
+    x.fillStyle=g;x.beginPath();x.arc(0,0,52,0,7);x.fill();
+    x.fillStyle='#fff';x.beginPath();x.moveTo(0,-20);x.lineTo(16,0);x.lineTo(0,20);x.lineTo(-16,0);x.closePath();x.fill();
+    x.fillStyle=color;x.beginPath();x.moveTo(0,-13);x.lineTo(10,0);x.lineTo(0,13);x.lineTo(-10,0);x.closePath();x.fill();
+    const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;pinTex[color]=t;
+  }
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:pinTex[color],transparent:true,depthTest:false,depthWrite:false}));
+  s.scale.set(12,12,1); s.renderOrder=6; return s;
+}
+items.forEach(r=>{
+  if(!r.named) return;
+  const p = pin(CAT[r.d.c].c);
+  p.position.set(r.d.x, r.d.h+14, r.d.z); p.userData.y0=r.d.h+14;
+  scene.add(p); r.pin=p;
+});
+
+/* ════════════════════════ trees, lamps, life ═════════════════════════════ */
+function inPoly(x,z,p){
+  let inside=false;
+  for(let i=0,j=p.length-1;i<p.length;j=i++){
+    const xi=p[i][0],zi=p[i][1],xj=p[j][0],zj=p[j][1];
+    if(((zi>z)!==(zj>z)) && (x < (xj-xi)*(z-zi)/(zj-zi)+xi)) inside=!inside;
+  }
+  return inside;
+}
+const occ = items.map(r=>{
+  let mr=0;
+  r.d.p.forEach(p=>{const dx=p[0]-r.d.x,dz=p[1]-r.d.z;mr=Math.max(mr,Math.hypot(dx,dz));});
+  return {x:r.d.x, z:r.d.z, r:mr+7};
+});
+/* pitches, car parks and water must stay clear of trees */
+const noTree = AREAS.filter(a=>['pitch','parking','motorcycle_parking','water','swimming_pool','fountain'].includes(a.k))
+  .map(a=>{const xs=a.p.map(p=>p[0]),zs=a.p.map(p=>p[1]);
+    return {p:a.p,x0:Math.min(...xs)-4,x1:Math.max(...xs)+4,z0:Math.min(...zs)-4,z1:Math.max(...zs)+4};});
+function blocked(x,z){
+  for(const o of occ){const dx=x-o.x,dz=z-o.z;if(dx*dx+dz*dz<o.r*o.r)return true;}
+  for(const rp of mainRoads){
+    for(let i=0;i<rp.length;i+=2){const dx=x-rp[i][0],dz=z-rp[i][1];if(dx*dx+dz*dz<70)return true;}
+  }
+  for(const q of noTree){
+    if(x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1&&inPoly(x,z,q.p))return true;
+  }
+  return false;
+}
+(function trees(){
+  const MAX=2400;
+  const tg=new THREE.CylinderGeometry(.34,.5,4.4,6), lg=new THREE.IcosahedronGeometry(1,0);
+  const tm=new THREE.MeshStandardMaterial({color:0x5b452f,roughness:.95});
+  const lm=new THREE.MeshStandardMaterial({color:0x4d8a3d,roughness:.9,flatShading:true});
+  const trunks=new THREE.InstancedMesh(tg,tm,MAX), leaves=new THREE.InstancedMesh(lg,lm,MAX*2);
+  trunks.castShadow=true; leaves.castShadow=true; leaves.receiveShadow=true;
+  const o=new THREE.Object3D(), col=new THREE.Color();
+  let n=0, li=0;
+  for(const gp of greenPolys){
+    const xs=gp.p.map(p=>p[0]), zs=gp.p.map(p=>p[1]);
+    const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
+    const want=Math.min(500, Math.round(gp.dens*(x1-x0)*(z1-z0)));
+    let tries=0;
+    for(let k=0;k<want && n<MAX && tries<want*9;k++){
+      let x,z,ok=false;
+      while(tries<want*9){ tries++;
+        x=x0+Math.random()*(x1-x0); z=z0+Math.random()*(z1-z0);
+        if(inPoly(x,z,gp.p) && !blocked(x,z)){ok=true;break;}
+      }
+      if(!ok) break;
+      const s=.85+Math.random()*1.25;
+      o.position.set(x,2.2*s,z); o.scale.set(s,s,s); o.rotation.set(0,Math.random()*6.28,0);
+      o.updateMatrix(); trunks.setMatrixAt(n,o.matrix);
+      for(let q=0;q<2 && li<MAX*2;q++){
+        const r=2.8+Math.random()*1.7;
+        o.position.set(x+(Math.random()-.5)*2.2*s,(4.4+q*2.0+Math.random()*1.1)*s,z+(Math.random()-.5)*2.2*s);
+        o.scale.set(r*s,r*.8*s,r*s); o.rotation.set(Math.random(),Math.random()*6.28,Math.random());
+        o.updateMatrix(); leaves.setMatrixAt(li,o.matrix);
+        col.setHSL(.255+Math.random()*.07,.40+Math.random()*.22,.25+Math.random()*.14);
+        leaves.setColorAt(li,col); li++;
+      }
+      n++;
+    }
+  }
+  trunks.count=n; leaves.count=li;
+  if(leaves.instanceColor) leaves.instanceColor.needsUpdate=true;
+  scene.add(trunks,leaves);
+})();
+
+const lamps=[];
+(function streetLamps(){
+  const pg=new THREE.CylinderGeometry(.14,.2,8,6), pm=new THREE.MeshStandardMaterial({color:0x3d4249,roughness:.7,metalness:.3});
+  const bg=new THREE.SphereGeometry(.5,8,6);
+  const poles=[], bulbs=[];
+  const om=new THREE.Object3D();
+  let count=0;
+  const positions=[];
+  mainRoads.forEach(rp=>{
+    let acc=0;
+    for(let i=1;i<rp.length;i++){
+      const dx=rp[i][0]-rp[i-1][0], dz=rp[i][1]-rp[i-1][1], L=Math.hypot(dx,dz);
+      acc+=L;
+      if(acc>46){ acc=0;
+        const nx=-dz/L*5.6, nz=dx/L*5.6;
+        positions.push([rp[i][0]+nx, rp[i][1]+nz]);
+      }
+    }
+  });
+  const M=Math.min(positions.length,420);
+  const pi=new THREE.InstancedMesh(pg,pm,M), bi=new THREE.InstancedMesh(bg,new THREE.MeshStandardMaterial({color:0xfff2d4,emissive:0xffd79a,emissiveIntensity:0}),M);
+  pi.castShadow=true;
+  for(let i=0;i<M;i++){
+    om.position.set(positions[i][0],4,positions[i][1]); om.scale.set(1,1,1); om.rotation.set(0,0,0); om.updateMatrix();
+    pi.setMatrixAt(i,om.matrix);
+    om.position.set(positions[i][0],8.2,positions[i][1]); om.updateMatrix(); bi.setMatrixAt(i,om.matrix);
+  }
+  scene.add(pi,bi); lamps.push(bi);
+})();
+
+const walkers=[];
+(function people(){
+  const bg=new THREE.CylinderGeometry(.26,.32,1.1,6), lg2=new THREE.CylinderGeometry(.19,.21,1.0,6), hg=new THREE.SphereGeometry(.21,8,6);
+  const shirts=[0x3a63a8,0xc04a3c,0x2e8b6a,0xdcc45a,0xe8e8ea,0x7a4bbd,0xef8f3a];
+  const paths = mainRoads.filter(p=>p.length>3);
+  if(!paths.length) return;
+  for(let i=0;i<70;i++){
+    const g=new THREE.Group();
+    const b=new THREE.Mesh(bg,new THREE.MeshStandardMaterial({color:shirts[i%shirts.length],roughness:.9}));
+    b.position.y=1.12; b.castShadow=true;
+    const l=new THREE.Mesh(lg2,new THREE.MeshStandardMaterial({color:0x2c323b,roughness:.9})); l.position.y=.5;
+    const h=new THREE.Mesh(hg,new THREE.MeshStandardMaterial({color:0x966e4c,roughness:.9})); h.position.y=1.87;
+    g.add(b,l,h);
+    const path=paths[Math.floor(Math.random()*paths.length)];
+    g.userData={path,t:Math.random(),sp:(0.14+Math.random()*0.16)*(Math.random()<.5?1:-1),off:(Math.random()-.5)*5};
+    scene.add(g); walkers.push(g);
+  }
+})();
+
+/* flag + fountain jet */
+(function props(){
+  const dir = BLD.find(b=>b.id==='directorate');
+  if(dir){
+    const p=new THREE.Mesh(new THREE.CylinderGeometry(.2,.26,20,8), new THREE.MeshStandardMaterial({color:0xd7d9dc,roughness:.5,metalness:.4}));
+    p.position.set(dir.x+26,10,dir.z+22); p.castShadow=true; scene.add(p);
+    const f=new THREE.Mesh(new THREE.PlaneGeometry(6.5,4), new THREE.MeshStandardMaterial({color:0xff7a33,side:THREE.DoubleSide,roughness:.9}));
+    f.position.set(dir.x+29.4,17.6,dir.z+22); scene.add(f);
+  }
+  const fo = AREAS.find(a=>a.k==='fountain');
+  if(fo){ const c=centroidOf(fo.p);
+    const jet=new THREE.Mesh(new THREE.ConeGeometry(1.6,7,10,1,true),
+      new THREE.MeshStandardMaterial({color:0xbfe4f5,transparent:true,opacity:.45,roughness:.1}));
+    jet.position.set(c[0],3.6,c[1]); scene.add(jet);
+  }
+})();
+
+/* ══════════════════════ highlight + selection ════════════════════════════ */
+const hlMat = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.22, depthWrite:false});
+const hlMesh = new THREE.Mesh(new THREE.BufferGeometry(), hlMat); hlMesh.visible=false; hlMesh.renderOrder=3; scene.add(hlMesh);
+const ringMat = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.5, side:THREE.DoubleSide});
+const selRing = new THREE.Mesh(new THREE.RingGeometry(1,1.06,60), ringMat);
+selRing.rotation.x=-Math.PI/2; selRing.position.y=0.45; selRing.visible=false; scene.add(selRing);
+
+/* ═════════════════════════ camera controls ═══════════════════════════════ */
+const C = {tgt:new THREE.Vector3(0,10,0), d:820, th:-0.65, ph:0.86,
+           Ttgt:new THREE.Vector3(0,10,0), Td:820, Tth:-0.65, Tph:0.86,
+           drag:false, pan:false, lx:0, ly:0, moved:0, idle:0, auto:true};
+const el = renderer.domElement;
+function clampC(){
+  C.Tph=Math.min(Math.max(C.Tph,0.10),1.47);
+  C.Td =Math.min(Math.max(C.Td,26),1900);
+  C.Ttgt.x=Math.min(Math.max(C.Ttgt.x,-900),900);
+  C.Ttgt.z=Math.min(Math.max(C.Ttgt.z,-650),650);
+}
+el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);C.drag=true;C.pan=(e.button===2||e.shiftKey);
+  C.lx=e.clientX;C.ly=e.clientY;C.moved=0;C.auto=false;C.idle=0;});
+el.addEventListener('pointermove',e=>{
+  const dx=e.clientX-C.lx, dy=e.clientY-C.ly;
+  if(C.drag){ C.moved+=Math.abs(dx)+Math.abs(dy);
+    if(C.pan){ const s=C.d*0.0014;
+      const f=new THREE.Vector3(Math.sin(C.th),0,Math.cos(C.th)), r=new THREE.Vector3(f.z,0,-f.x);
+      C.Ttgt.addScaledVector(r,-dx*s).addScaledVector(f,-dy*s);
+    } else { C.Tth-=dx*0.0040; C.Tph-=dy*0.0034; }
+    clampC();
+  }
+  C.lx=e.clientX;C.ly=e.clientY;
+  mouse.x=(e.clientX/innerWidth)*2-1; mouse.y=-(e.clientY/innerHeight)*2+1;
+  px.x=e.clientX; px.y=e.clientY; hoverDirty=true;
+});
+addEventListener('pointerup',()=>{C.drag=false;C.pan=false;});
+el.addEventListener('contextmenu',e=>e.preventDefault());
+el.addEventListener('wheel',e=>{e.preventDefault();C.Td*=(1+Math.sign(e.deltaY)*0.11);C.auto=false;C.idle=0;clampC();},{passive:false});
+let pinch=0;
+el.addEventListener('touchstart',e=>{if(e.touches.length===2)pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);},{passive:true});
+el.addEventListener('touchmove',e=>{if(e.touches.length===2){
+  const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+  if(pinch){C.Td*=pinch/d;clampC();} pinch=d; C.auto=false;}},{passive:true});
+el.addEventListener('touchend',()=>{pinch=0;});
+
+function applyCam(dt){
+  const k=1-Math.pow(0.0016,dt);
+  C.th+=(C.Tth-C.th)*k; C.ph+=(C.Tph-C.ph)*k; C.d+=(C.Td-C.d)*k; C.tgt.lerp(C.Ttgt,k);
+  camera.position.set(
+    C.tgt.x+C.d*Math.sin(C.ph)*Math.sin(C.th),
+    C.tgt.y+C.d*Math.cos(C.ph),
+    C.tgt.z+C.d*Math.sin(C.ph)*Math.cos(C.th));
+  camera.lookAt(C.tgt);
+}
+function flyTo(x,z,d,ph){ C.Ttgt.set(x,10,z); if(d)C.Td=d; if(ph)C.Tph=ph; C.auto=false; C.idle=0; clampC(); }
+
+/* ══════════════════════════ hover & select ═══════════════════════════════ */
+const ray=new THREE.Raycaster(), mouse=new THREE.Vector2(-9,-9), px={x:0,y:0};
+let hoverDirty=true, hov=null, sel=null;
+const tip=document.getElementById('tip');
+const hidden=new Set();
+
+function doPick(){
+  ray.setFromCamera(mouse,camera);
+  const hits=ray.intersectObjects(pickables,false);
+  for(const h of hits){
+    const r=h.object.userData.rec;
+    if(r && !hidden.has(r.d.c)) return r;
+  }
+  return null;
+}
+function setHov(r){
+  if(hov===r) return;
+  hov=r;
+  if(!r){ tip.classList.remove('show'); el.style.cursor='grab'; if(sel) showHL(sel,true); else hideHL(); return; }
+  el.style.cursor='pointer';
+  const d=r.d, c=CAT[d.c];
+  tip.querySelector('.cat').textContent=c.label; tip.querySelector('.cat').style.color=c.c;
+  tip.querySelector('h4').textContent=d.n;
+  const t=d.d||(c.label+' building on the TIET campus.');
+  tip.querySelector('p').textContent=t.length>130?t.slice(0,127)+'…':t;
+  tip.classList.add('show');
+  showHL(r,false);
+}
+function showHL(r,dim){
+  hlMesh.geometry=r.geo; hlMesh.visible=true;
+  const c=new THREE.Color(CAT[r.d.c].c);
+  hlMat.color.copy(c); hlMat.opacity=dim?0.10:0.26;
+  const rad=Math.max(14,Math.sqrt(r.d.a)*0.78);
+  selRing.position.set(r.d.x,0.45,r.d.z); selRing.scale.set(rad,rad,1);
+  selRing.userData.base=rad; ringMat.color.copy(c); selRing.visible=true;
+}
+function hideHL(){ hlMesh.visible=false; selRing.visible=false; }
+el.addEventListener('click',()=>{ if(C.moved>6) return; if(hov) open(hov); else close(); });
+
+const panel=document.getElementById('panel');
+function open(r){
+  sel=r; const d=r.d, c=CAT[d.c];
+  panel.querySelector('.cat').textContent=c.label; panel.querySelector('.cat').style.color=c.c;
+  panel.querySelector('h3').textContent=d.n;
+  document.getElementById('pDesc').textContent = d.d || (c.label+' building on the TIET campus. Footprint surveyed in OpenStreetMap.');
+  const tg=document.getElementById('pTags'); tg.innerHTML='';
+  (d.tg||[]).forEach(t=>{const s=document.createElement('span');s.textContent=t;tg.appendChild(s);});
+  document.getElementById('kTags').style.display=(d.tg&&d.tg.length)?'':'none';
+  document.getElementById('pFloors').textContent=d.fl;
+  document.getElementById('pArea').textContent=d.a.toLocaleString()+' m²';
+  document.getElementById('pLat').textContent=d.lat.toFixed(5)+'°N';
+  document.getElementById('pLng').textContent=d.lng.toFixed(5)+'°E';
+  document.getElementById('pNav').href='https://www.google.com/maps/search/?api=1&query='+d.lat+','+d.lng;
+  panel.classList.add('open'); document.body.classList.add('panel-open'); showHL(r,false);
+  flyTo(d.x,d.z, Math.max(95, Math.sqrt(d.a)*2.6), 0.88);
+}
+function close(){ panel.classList.remove('open'); document.body.classList.remove('panel-open'); sel=null; if(!hov) hideHL(); }
+document.getElementById('pClose').onclick=close;
+
+/* ══════════════════════════════ filters ══════════════════════════════════ */
+const named = items.filter(r=>r.named);
+const fw=document.getElementById('filters');
+Object.keys(CAT).forEach(k=>{
+  const n=named.filter(r=>r.d.c===k).length; if(!n) return;
+  const e=document.createElement('div'); e.className='chip';
+  e.innerHTML='<span class="sw" style="background:'+CAT[k].c+'"></span>'+CAT[k].label+'<span class="n">'+n+'</span>';
+  e.onclick=()=>{ if(hidden.has(k)){hidden.delete(k);e.classList.remove('off');} else {hidden.add(k);e.classList.add('off');}
+    named.forEach(r=>{ if(r.d.c===k && r.pin) r.pin.visible=!hidden.has(k); });
+    if(hov&&hidden.has(hov.d.c)) setHov(null);
+  };
+  fw.appendChild(e);
+});
+
+/* ══════════════════════════════ search ═══════════════════════════════════ */
+const q=document.getElementById('q'), res=document.getElementById('results');
+q.addEventListener('input',()=>{
+  const v=q.value.trim().toLowerCase();
+  if(!v){res.style.display='none';return;}
+  const list=named.filter(r=> r.d.n.toLowerCase().includes(v)
+      || CAT[r.d.c].label.toLowerCase().includes(v)
+      || (r.d.d||'').toLowerCase().includes(v)).slice(0,9);
+  res.innerHTML = list.length
+    ? list.map((r,i)=>'<div data-i="'+items.indexOf(r)+'"><b>'+r.d.n+'</b><i>'+CAT[r.d.c].label+'</i></div>').join('')
+    : '<div><i>Nothing by that name on campus</i></div>';
+  res.style.display='block';
+});
+res.addEventListener('click',e=>{const d=e.target.closest('div[data-i]');if(!d)return;
+  res.style.display='none'; q.value=''; open(items[+d.dataset.i]);});
+q.addEventListener('blur',()=>setTimeout(()=>res.style.display='none',180));
+
+/* ═══════════════════════════ time of day ═════════════════════════════════ */
+const TOD={
+  dawn:{s:[-520,260,700],sc:0xffc48a,si:1.7,top:'#2a4f8f',bot:'#f0a97a',hs:0x9fb9e0,hg:0x59503f,hi:.5,fog:'#d9a98a',fd:.0013,ex:1.0,gl:1.4,night:false},
+  day:{s:[560,760,360],sc:0xfff0d8,si:2.3,top:'#2f6fd0',bot:'#c3d9ef',hs:0xcfe3ff,hg:0x4a4337,hi:.58,fog:'#b9cde2',fd:.00085,ex:1.02,gl:.55,night:false},
+  dusk:{s:[-760,220,-280],sc:0xff9a52,si:1.8,top:'#1c3160',bot:'#f2884f',hs:0x7f93c4,hg:0x5b3f2c,hi:.42,fog:'#c07a56',fd:.0014,ex:1.05,gl:1.8,night:false},
+  night:{s:[-400,600,-520],sc:0x93b0e8,si:.32,top:'#050b1c',bot:'#132444',hs:0x24406e,hg:0x10131c,hi:.30,fog:'#0b1426',fd:.0013,ex:1.2,gl:.18,night:true}
+};
+let TODk='day';
+function setTOD(k){
+  const t=TOD[k]; TODk=k;
+  sun.color.setHex(t.sc); sun.intensity=t.si;
+  skyU.top.value.set(t.top); skyU.bottom.value.set(t.bot);
+  skyU.sunPos.value.set(t.s[0],t.s[1],t.s[2]); skyU.sunCol.value.setHex(t.sc); skyU.glow.value=t.gl;
+  hemi.color.setHex(t.hs); hemi.groundColor.setHex(t.hg); hemi.intensity=t.hi;
+  scene.fog.color.set(t.fog); scene.fog.density=t.fd;
+  renderer.toneMappingExposure=t.ex; fill.intensity=t.night?.15:.32;
+  if(emisOn.v!==t.night){
+    emisOn.v=t.night;
+    Object.keys(wallMats).forEach(st=>{
+      const m=wallMats[st];
+      m.map=facadeTex(st,t.night);
+      if(t.night){ m.emissiveMap=emisTex(st,true); m.emissive=new THREE.Color(0xffffff); m.emissiveIntensity=1.4; }
+      else { m.emissiveMap=null; m.emissive=new THREE.Color(0x000000); m.emissiveIntensity=0; }
+      m.needsUpdate=true;
+    });
+  }
+  lamps.forEach(b=>{ b.material.emissiveIntensity=t.night?2.8:0; });
+  ground.material.color.setHex(t.night?0x66788a:0xffffff);
+}
+document.getElementById('tod').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  [...e.currentTarget.children].forEach(c=>c.classList.remove('on')); b.classList.add('on'); setTOD(b.dataset.t);
+});
+setTOD('day');
+
+/* ════════════════════════════════ tour ═══════════════════════════════════ */
+const TOURIDS=['library','lt','gblock','tan','directorate','auditorium','cos','kravings','oat','hA','vasudha','tslas','mech'];
+const tourStops=TOURIDS.map(id=>items.find(r=>r.d.id===id)).filter(Boolean);
+let touring=false,ti=0,tt=0;
+document.getElementById('tourBtn').onclick=()=>{
+  touring=!touring; ti=0; tt=0;
+  const b=document.getElementById('tourBtn');
+  b.classList.toggle('active',touring); b.innerHTML=touring?'⏸ Stop':'▶ Tour';
+  if(touring&&tourStops.length){ C.Tth+=1.3; open(tourStops[ti++]); } else close();
+};
+document.getElementById('resetBtn').onclick=()=>{
+  touring=false; const b=document.getElementById('tourBtn'); b.classList.remove('active'); b.innerHTML='▶ Tour';
+  close(); C.Ttgt.set(0,10,0); C.Td=820; C.Tth=-0.65; C.Tph=0.86; C.auto=true;
+};
+
+/* ═══════════════════════════════ minimap ═════════════════════════════════ */
+const mm=document.getElementById('mm'), mx=mm.getContext('2d');
+const MW=344, MH=260, MSC=Math.min(MW/1500, MH/1000);
+function P2(x,z){return [MW/2+x*MSC, MH/2+z*MSC];}
+function drawMM(){
+  mx.clearRect(0,0,MW,MH);
+  mx.fillStyle='rgba(22,34,24,.6)'; mx.fillRect(0,0,MW,MH);
+  if(campusRing){ mx.beginPath(); campusRing.forEach((p,i)=>{const [a,b]=P2(p[0],p[1]); i?mx.lineTo(a,b):mx.moveTo(a,b);});
+    mx.closePath(); mx.fillStyle='rgba(120,165,95,.28)'; mx.fill();
+    mx.strokeStyle='rgba(255,255,255,.2)'; mx.lineWidth=1; mx.stroke(); }
+  mx.strokeStyle='rgba(255,255,255,.22)'; mx.lineWidth=1.3;
+  mainRoads.forEach(rp=>{mx.beginPath();rp.forEach((p,i)=>{const [a,b]=P2(p[0],p[1]);i?mx.lineTo(a,b):mx.moveTo(a,b);});mx.stroke();});
+  items.forEach(r=>{
+    const d=r.d;
+    if(r.named && hidden.has(d.c)) return;
+    const [a,b]=P2(d.x,d.z);
+    mx.fillStyle = r.named ? CAT[d.c].c : 'rgba(150,160,175,.5)';
+    const s=Math.max(1.6, Math.sqrt(d.a)*MSC*0.55);
+    mx.fillRect(a-s/2,b-s/2,s,s);
+  });
+  if(sel){const [a,b]=P2(sel.d.x,sel.d.z);mx.strokeStyle='#fff';mx.lineWidth=1.8;mx.beginPath();mx.arc(a,b,7,0,7);mx.stroke();}
+  const [cx,cz]=P2(C.tgt.x,C.tgt.z);
+  mx.fillStyle='rgba(255,255,255,.95)';mx.beginPath();mx.arc(cx,cz,3,0,7);mx.fill();
+  mx.strokeStyle='rgba(255,255,255,.4)';mx.lineWidth=1.5;mx.beginPath();mx.moveTo(cx,cz);
+  mx.lineTo(cx-Math.sin(C.th)*22, cz-Math.cos(C.th)*22);mx.stroke();
+}
+
+/* ═══════════════════════ live AI chatbot client ══════════════════════════ */
+const bot=document.getElementById('bot'), botLog=document.getElementById('botLog'), botQ=document.getElementById('botQ');
+const botStatus=document.getElementById('botStatus'), botDot=document.getElementById('botDot');
+const botCfg=document.getElementById('botCfg'), botApiInput=document.getElementById('botApiInput');
+const chatHistory=[];
+let backendOnline=false;
+
+function getApiUrl(){
+  const qp=new URLSearchParams(location.search).get('api');
+  if(qp){ const clean=qp.replace(/\/$/,''); localStorage.setItem('thaparverse_api_url',clean); return clean; }
+  const saved=(localStorage.getItem('thaparverse_api_url')||'').trim();
+  if(saved) return saved.replace(/\/$/,'');
+  const meta=(document.querySelector('meta[name="thaparverse-api"]')?.content||'').trim();
+  if(meta) return meta.replace(/\/$/,'');
+  if(location.hostname==='localhost'||location.hostname==='127.0.0.1') return location.protocol+'//'+location.hostname+':8000';
+  return '';
+}
+let API_URL=getApiUrl();
+botApiInput.value=API_URL;
+
+async function checkBackend(){
+  API_URL=getApiUrl();
+  if(!API_URL){
+    backendOnline=false;
+    botStatus.textContent='campus local';
+    botStatus.classList.add('off');
+    botDot.style.background='#ffb03a';
+    return false;
+  }
+  try{
+    const ctrl=new AbortController();
+    const t=setTimeout(()=>ctrl.abort(),3500);
+    const res=await fetch(API_URL+'/',{signal:ctrl.signal});
+    clearTimeout(t);
+    if(res.ok){
+      backendOnline=true;
+      botStatus.textContent='live AI';
+      botStatus.classList.remove('off');
+      botDot.style.background='#3ddc97';
+      return true;
+    }
+  }catch{}
+  backendOnline=false;
+  botStatus.textContent='offline fallback';
+  botStatus.classList.add('off');
+  botDot.style.background='#ffb03a';
+  return false;
+}
+checkBackend();
+
+document.getElementById('botCfgBtn').onclick=()=>{ botCfg.classList.toggle('open'); };
+document.getElementById('botApiSave').onclick=()=>{
+  const v=botApiInput.value.trim().replace(/\/$/,'');
+  if(v) localStorage.setItem('thaparverse_api_url',v);
+  else localStorage.removeItem('thaparverse_api_url');
+  botCfg.classList.remove('open');
+  checkBackend().then(ok=>say('bot', ok ? 'Connected to backend at <b>'+esc(API_URL)+'</b>.' : 'Could not reach backend; using local campus lookup.'));
+};
+
+document.getElementById('botBtn').onclick=()=>{
+  if(window.innerWidth<=880 && panel.classList.contains('open')) close();
+  bot.classList.toggle('open');
+  if(bot.classList.contains('open')&&!botLog.children.length){
+    checkBackend();
+    say('bot',"Hey! Ask me about <b>professor cabins</b>, <b>any of the "+named.length+" campus buildings</b>, or <b>TIET academic rules, hostels, fees &amp; exams</b>.");
+  }
+};
+
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmtText(s){return esc(s).replace(/\n/g,'<br>');}
+function say(w,h){const d=document.createElement('div');d.className='msg '+w;d.innerHTML=h;botLog.appendChild(d);botLog.scrollTop=botLog.scrollHeight;return d;}
+
+function findB(t){
+  let best=null,bs=0;
+  named.forEach(r=>{
+    const n=r.d.n.toLowerCase();
+    let s=0;
+    if(t.includes(n)) s=n.length*3;
+    else{ n.split(/[^a-z0-9]+/).forEach(w=>{ if(w.length>2 && t.includes(w)) s+=w.length; }); }
+    if(s>bs){bs=s;best=r;}
+  });
+  return bs>=4?best:null;
+}
+
+function localFallbackAnswer(text){
+  const t=text.toLowerCase();
+  const hit=findB(t);
+  if(hit){ open(hit); return '<b>'+esc(hit.d.n)+'</b> — '+esc(hit.d.d||CAT[hit.d.c].label+' building.')+'<br><i>(Local campus lookup — start/configure the backend for professor cabins &amp; TIET document Q&amp;A.)</i>'; }
+  const byCat=c=>named.filter(r=>r.d.c===c);
+  if(/(food|eat|canteen|hungry|lunch|cafe|coffee|kravings)/.test(t)){
+    const f=byCat('dining'); if(f.length) open(f[0]);
+    return 'Food on campus: '+f.map(r=>'<b>'+esc(r.d.n)+'</b>').join(', ')+', plus the outlets inside the COS Complex.';
+  }
+  if(/hostel|hall|stay|room|residence/.test(t)){
+    const h=byCat('residential'); if(h.length) open(h[0]);
+    return 'There are '+h.length+' residence halls mapped here, including '+h.slice(0,6).map(r=>esc(r.d.n)).join(', ')+' and more.';
+  }
+  if(/librar|study|book/.test(t)){ const l=named.find(r=>r.d.id==='library'); if(l){open(l); return esc(l.d.d);} }
+  if(/fest|event|concert|auditorium|oat/.test(t)){ const o=named.find(r=>r.d.id==='oat'); if(o){open(o); return 'Big events run at the Auditorium and the Open Air Theatre (OAT).';} }
+  if(/hello|hi|hey|namaste|sat sri/.test(t)) return 'Hey! Ask me where a professor sits, where a campus block is, or about TIET rules.';
+  return 'Backend is currently offline. Start the Python backend (<code>uvicorn main:app --port 8000</code>) or click <b>API</b> above to connect your deployed backend URL for professor cabins and TIET document Q&amp;A.';
+}
+
+function renderBackendReply(data){
+  const parts=[];
+  const pills=[];
+  if(data.mode) pills.push('<span class="pill">'+esc(data.mode)+'</span>');
+  if(data.confidence){
+    const cls=data.confidence==='high'?'hi':data.confidence==='low'?'lo':'';
+    pills.push('<span class="pill '+cls+'">'+esc(data.confidence)+'</span>');
+  }
+  if(data.latency_ms!=null) pills.push('<span class="pill">'+esc(data.latency_ms)+' ms</span>');
+  if(pills.length) parts.push('<div class="bmeta">'+pills.join('')+'</div>');
+
+  parts.push('<div>'+fmtText(data.answer||'')+'</div>');
+
+  if(data.fly_to_id){
+    const target=items.find(x=>x.d.id===data.fly_to_id||x.d.n.toLowerCase()===String(data.fly_to_name||'').toLowerCase());
+    if(target){
+      open(target);
+      parts.push('<button type="button" class="flybtn" data-fly="'+esc(target.d.id)+'">Fly to '+esc(target.d.n)+'</button>');
+    }
+  }
+
+  if(Array.isArray(data.sources)&&data.sources.length){
+    const sHtml=data.sources.slice(0,3).map(s=>{
+      const label='[S'+(s.n||'')+'] '+esc(s.title||'Source')+(s.section?' · '+esc(s.section):'')+(s.page?' (p.'+esc(s.page)+')':'');
+      return s.source_url&&/^https?:\/\//i.test(s.source_url)
+        ? '<a href="'+esc(s.source_url)+'" target="_blank" rel="noopener">'+label+'</a>'
+        : '<span>'+label+'</span>';
+    }).join('');
+    parts.push('<div class="srcs">'+sHtml+'</div>');
+  }
+
+  if(data.escalation&&data.escalation.office){
+    const e=data.escalation;
+    const contact=[e.office, e.location&&e.location!=='TODO'?e.location:'', e.email&&e.email!=='TODO'?e.email:''].filter(Boolean).join(' · ');
+    if(contact) parts.push('<div class="esc"><b>Need help?</b> '+esc(contact)+'</div>');
+  }
+
+  const node=say('bot',parts.join(''));
+  node.querySelectorAll('[data-fly]').forEach(btn=>{
+    btn.onclick=()=>window.ThaparVerse.goTo(btn.getAttribute('data-fly'));
+  });
+}
+
+async function askQuestion(v){
+  if(!v) return;
+  say('me',esc(v));
+  const loading=say('bot','Thinking…');
+  try{
+    if(!API_URL) throw new Error('no-api');
+    const res=await fetch(API_URL+'/assistant',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:v, history:chatHistory.slice(-6)})
+    });
+    if(!res.ok){
+      const err=await res.json().catch(()=>({}));
+      throw new Error(err.detail||('HTTP '+res.status));
+    }
+    const data=await res.json();
+    loading.remove();
+    backendOnline=true;
+    botStatus.textContent='live AI';
+    botStatus.classList.remove('off');
+    botDot.style.background='#3ddc97';
+    renderBackendReply(data);
+    chatHistory.push({role:'user',text:v},{role:'assistant',text:(data.answer||'').slice(0,500)});
+  }catch(err){
+    loading.remove();
+    backendOnline=false;
+    botStatus.textContent='offline fallback';
+    botStatus.classList.add('off');
+    botDot.style.background='#ffb03a';
+    const fallback=localFallbackAnswer(v);
+    say('bot',fallback);
+  }
+}
+
+function send(){const v=botQ.value.trim();if(!v)return;botQ.value='';askQuestion(v);}
+document.getElementById('botSend').onclick=send;
+botQ.addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+document.getElementById('botChips').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-q]');
+  if(b) askQuestion(b.getAttribute('data-q'));
+});
+document.getElementById('pAsk').onclick=()=>{
+  if(window.innerWidth<=880) close();
+  bot.classList.add('open');
+  if(sel) askQuestion('Tell me about '+sel.d.n+' and which departments or offices are in it');
+};
+
+window.ThaparVerse = {
+  goTo: id => { const r=items.find(x=>x.d.id===id||x.d.n===id); if(r) open(r); return !!r; },
+  list: () => named.map(r=>({id:r.d.id,name:r.d.n,category:r.d.c,floors:r.d.fl,area_m2:r.d.a,lat:r.d.lat,lng:r.d.lng})),
+  say: h => { bot.classList.add('open'); say('bot',h); },
+  setApiUrl: url => { localStorage.setItem('thaparverse_api_url', String(url||'').replace(/\/$/,'')); return checkBackend(); }
+};
+
+/* ═══════════════════════════════ loop ════════════════════════════════════ */
+let last=performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  C.idle+=dt;
+  if(C.auto&&C.idle>2&&!C.drag) C.Tth+=dt*0.035;
+  if(!C.drag&&!C.auto&&C.idle>20&&!touring) C.auto=true;
+  applyCam(dt);
+  sky.position.copy(camera.position);
+
+  const t0=TOD[TODk];
+  sun.position.set(C.tgt.x+t0.s[0], t0.s[1], C.tgt.z+t0.s[2]);
+  sun.target.position.set(C.tgt.x,0,C.tgt.z);
+  const want=THREE.MathUtils.clamp(C.d*0.62,170,950);
+  if(Math.abs(want-shadowR)/shadowR>0.18){
+    shadowR=want; const sc=sun.shadow.camera;
+    sc.left=-shadowR; sc.right=shadowR; sc.top=shadowR; sc.bottom=-shadowR;
+    sc.updateProjectionMatrix();
+  }
+
+  const time=now*0.001;
+  named.forEach(r=>{
+    if(!r.pin||!r.pin.visible) return;
+    const on=(sel===r)||(hov===r);
+    r.pin.position.y=r.pin.userData.y0+Math.sin(time*1.5+r.d.x*0.03)*1.5;
+    const dc=camera.position.distanceTo(r.pin.position);
+    const s=THREE.MathUtils.clamp(dc*0.030,7,20)*(on?1.5:1);
+    r.pin.scale.set(s,s,1);
+    r.pin.material.opacity=THREE.MathUtils.clamp(1-(dc-950)/400, on?1:0.30, 1);
+  });
+
+  walkers.forEach(w=>{
+    const u=w.userData, p=u.path;
+    u.t += u.sp*dt/ (p.length*6);
+    if(u.t>1)u.t-=1; if(u.t<0)u.t+=1;
+    const i=Math.min(p.length-2, Math.floor(u.t*(p.length-1)));
+    const a=p[i], b=p[i+1];
+    const f=u.t*(p.length-1)-i;
+    const dx=b[0]-a[0], dz=b[1]-a[1], L=Math.hypot(dx,dz)||1;
+    w.position.set(a[0]+dx*f - dz/L*u.off, 0, a[1]+dz*f + dx/L*u.off);
+    w.rotation.y=Math.atan2(dx,dz)+(u.sp<0?Math.PI:0);
+    w.children[0].position.y=1.12+Math.abs(Math.sin(time*6+u.t*50))*0.04;
+  });
+
+  if(selRing.visible&&selRing.userData.base){
+    const s=selRing.userData.base*(1+Math.sin(time*2.3)*0.03);
+    selRing.scale.set(s,s,1); ringMat.opacity=0.40+Math.sin(time*2.3)*0.16;
+  }
+
+  if(hoverDirty){ hoverDirty=false; setHov(C.drag&&C.moved>6?null:doPick()); }
+  if(tip.classList.contains('show')){
+    const w=tip.offsetWidth||220;
+    tip.style.left=Math.min(Math.max(px.x,w/2+10),innerWidth-w/2-10)+'px';
+    tip.style.top=Math.max(px.y,(tip.offsetHeight||90)+20)+'px';
+  }
+  if(touring&&tourStops.length){ tt+=dt; if(tt>4.8){tt=0; C.Tth+=1.3; open(tourStops[ti++%tourStops.length]);} }
+
+  drawMM();
+  renderer.render(scene,camera);
+}
+
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+
+/* boot */
+const bar=document.getElementById('bar'), lt=document.getElementById('loadTxt');
+const steps=['Reading OSM footprints…','Extruding '+BLD.length+' buildings…','Laying '+ROADS.length+' roads and paths…','Planting the green belt…','Opening the gates…'];
+let si=0;
+const iv=setInterval(()=>{ si++; bar.style.width=Math.min(100,si*22)+'%'; lt.textContent=steps[Math.min(steps.length-1,si-1)];
+  if(si>=5){ clearInterval(iv);
+    setTimeout(()=>{ document.getElementById('loader').classList.add('done');
+      C.d=1700; C.ph=0.30; C.Td=820; C.Tph=0.86; C.Tth=-0.65; C.auto=true; }, 300); }
+},300);
+camera.position.set(500,700,500);
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
