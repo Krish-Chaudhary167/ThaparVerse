@@ -129,8 +129,14 @@ def chat(req: ChatRequest):
 
 
 def _format_sources(hits: list[dict]) -> list[dict]:
-    return [
-        {
+    seen: set[tuple[str, int]] = set()
+    sources: list[dict] = []
+    for i, h in enumerate(hits, start=1):
+        key = (h.get("title", ""), int(h.get("page", 1)))
+        if key in seen:
+            continue
+        seen.add(key)
+        sources.append({
             "n": i,
             "title": h.get("title", ""),
             "section": h.get("section", ""),
@@ -141,9 +147,8 @@ def _format_sources(hits: list[dict]) -> list[dict]:
             "source_url": h.get("source_url", ""),
             "source_file": h.get("source_file", ""),
             "similarity": round(h.get("similarity", 0.0), 3),
-        }
-        for i, h in enumerate(hits, start=1)
-    ]
+        })
+    return sources[:3]
 
 
 @app.post("/ask")
@@ -206,7 +211,7 @@ def ask(req: AskRequest):
         "grounded": generated["grounded"],
         "intent": category,
         "sources": _format_sources(result["hits"]),
-        "escalation": contact,
+        "escalation": contact if result["confidence"] == "low" else None,
         "cached": False,
         "latency_ms": _elapsed(),
     }
@@ -284,7 +289,7 @@ def assistant(req: AssistantRequest):
             "fly_to_name": top_fac.get("building_name"),
             "faculty": faculty_hits,
             "sources": [],
-            "escalation": _CONTACTS.get("FACULTY"),
+            "escalation": None,
             "latency_ms": _elapsed(),
         }
 
