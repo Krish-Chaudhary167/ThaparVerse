@@ -37,6 +37,11 @@ def test_assistant_professor_cabin_lookup():
     assert data["fly_to_id"] == "tan"
     assert "neeraj.kumar@thapar.edu" in data["answer"].lower()
 
+    coe = main.assistant(main.AssistantRequest(message="Where is COE Examination Section office?"))
+    assert coe["mode"] == "faculty"
+    assert coe["fly_to_id"] == "directorate"
+    assert coe["fly_to_floor"] == 1
+
 
 def test_assistant_campus_building_flyto():
     _ensure_index()

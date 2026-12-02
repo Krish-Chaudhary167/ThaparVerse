@@ -97,6 +97,10 @@
   .meta div{background:rgba(255,255,255,.04);border:1px solid var(--stroke);border-radius:10px;padding:9px 11px}
   .meta b{display:block;font-size:14px;font-family:'Space Grotesk';font-weight:600}
   .meta i{font-style:normal;font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:#66738a}
+  .floors-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .fl-btn{background:rgba(255,255,255,.05);border:1px solid var(--stroke);color:#cbd5e1;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+  .fl-btn:hover{border-color:var(--stroke-strong);color:#fff}
+  .fl-btn.on{background:linear-gradient(100deg,var(--accent),#ff7a4d);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(255,90,60,.35)}
   .acts{display:flex;gap:8px}
   .acts a,.acts button{flex:1;text-align:center;text-decoration:none;font-size:12px;padding:10px;border-radius:11px;cursor:pointer;
     font-family:inherit;border:1px solid var(--stroke);background:rgba(255,255,255,.05);color:var(--text)}
@@ -191,6 +195,7 @@
     <button data-t="dawn">Dawn</button><button data-t="day" class="on">Day</button>
     <button data-t="dusk">Dusk</button><button data-t="night">Night</button>
   </div>
+  <button class="btn active" id="lblBtn" title="Toggle 3D building labels">Labels</button>
   <button class="btn" id="tourBtn">▶ Tour</button>
   <button class="btn" id="resetBtn">⟲</button>
 </div>
@@ -212,6 +217,8 @@
       <div><b id="pLat" class="mono">—</b><i>Latitude</i></div>
       <div><b id="pLng" class="mono">—</b><i>Longitude</i></div>
     </div>
+    <div class="kicker" id="kFloorPick">Highlight Floor in 3D</div>
+    <div class="floors-row" id="pFloorPick"></div>
     <div class="acts">
       <a class="prim" id="pNav" target="_blank" rel="noopener">Open in Maps</a>
       <button id="pAsk">Ask the bot</button>
@@ -642,11 +649,40 @@ function pin(color){
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:pinTex[color],transparent:true,depthTest:false,depthWrite:false}));
   s.scale.set(12,12,1); s.renderOrder=6; return s;
 }
+/* floating 3D name labels over named buildings */
+const MAJOR_LABELS = new Set(['library','tan','lt','gblock','cos','kravings','oat','auditorium','directorate','deans','tslas','eblock','cblock','bblock','mech','venture','anantam','agira','vyom','tejas','vahni','vasudha','prithvi','neeram','amritam','ira','ambaram','hostelH','gurudwara','mandir']);
+let labelsOn = true;
+function makeLabel(text, color){
+  const padX=22, h=46;
+  const tmp=cv(10,10).getContext('2d');
+  tmp.font='600 22px "Space Grotesk",system-ui,sans-serif';
+  const tw=Math.ceil(tmp.measureText(text).width);
+  const w=Math.min(540, Math.max(130, tw+padX*2+22));
+  const c=cv(w,h), x=c.getContext('2d');
+  x.fillStyle='rgba(10,15,24,0.88)';
+  x.beginPath(); x.roundRect(2,2,w-4,h-4,18); x.fill();
+  x.strokeStyle='rgba(255,255,255,0.20)'; x.lineWidth=2; x.stroke();
+  x.fillStyle=color; x.beginPath(); x.arc(20,h/2,6,0,7); x.fill();
+  x.fillStyle='#eef2f8'; x.font='600 22px "Space Grotesk",system-ui,sans-serif';
+  x.textBaseline='middle'; x.fillText(text, 34, h/2+1, w-48);
+  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.minFilter=THREE.LinearFilter;
+  const mat=new THREE.SpriteMaterial({map:t, transparent:true, depthTest:false, depthWrite:false});
+  const s=new THREE.Sprite(mat);
+  s.userData={aspect:w/h, major:false};
+  s.renderOrder=7;
+  return s;
+}
 items.forEach(r=>{
   if(!r.named) return;
-  const p = pin(CAT[r.d.c].c);
+  const col=CAT[r.d.c].c;
+  const p = pin(col);
   p.position.set(r.d.x, r.d.h+14, r.d.z); p.userData.y0=r.d.h+14;
   scene.add(p); r.pin=p;
+  const lbl = makeLabel(r.d.n, col);
+  lbl.position.set(r.d.x, r.d.h+24, r.d.z);
+  lbl.userData.y0 = r.d.h+24;
+  lbl.userData.major = MAJOR_LABELS.has(r.d.id);
+  scene.add(lbl); r.label=lbl;
 });
 
 /* ════════════════════════ trees, lamps, life ═════════════════════════════ */
@@ -786,6 +822,8 @@ const walkers=[];
 /* ══════════════════════ highlight + selection ════════════════════════════ */
 const hlMat = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.22, depthWrite:false});
 const hlMesh = new THREE.Mesh(new THREE.BufferGeometry(), hlMat); hlMesh.visible=false; hlMesh.renderOrder=3; scene.add(hlMesh);
+const floorMat = new THREE.MeshBasicMaterial({color:0xffb03a, transparent:true, opacity:.62, depthWrite:false, side:THREE.DoubleSide});
+const floorMesh = new THREE.Mesh(new THREE.BufferGeometry(), floorMat); floorMesh.visible=false; floorMesh.renderOrder=4; scene.add(floorMesh);
 const ringMat = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.5, side:THREE.DoubleSide});
 const selRing = new THREE.Mesh(new THREE.RingGeometry(1,1.06,60), ringMat);
 selRing.rotation.x=-Math.PI/2; selRing.position.y=0.45; selRing.visible=false; scene.add(selRing);
@@ -874,10 +912,28 @@ function showHL(r,dim){
   selRing.userData.base=rad; ringMat.color.copy(c); selRing.visible=true;
 }
 function hideHL(){ hlMesh.visible=false; selRing.visible=false; }
+let activeFloor=null;
+function clearFloor(){ activeFloor=null; floorMesh.visible=false; document.querySelectorAll('#pFloorPick .fl-btn').forEach(b=>b.classList.remove('on')); }
+function showFloor(r, floorIdx){
+  if(!r || floorIdx==null || floorIdx<0 || floorIdx>=r.d.fl){ clearFloor(); return; }
+  activeFloor=floorIdx;
+  const fh=r.d.h/Math.max(1, r.d.fl);
+  const y0=floorIdx*fh+0.15, y1=(floorIdx+1)*fh-0.15;
+  const P=[],N=[],U=[],I=[], ring=r.d.p, cen=[r.d.x, r.d.z];
+  pushWalls(ring, y0, y1, true, cen, P,N,U,I, 10, fh, 0);
+  if(r.d.hole) pushWalls(r.d.hole, y0, y1, false, centroidOf(r.d.hole), P,N,U,I, 10, fh, 0);
+  if(floorMesh.geometry) floorMesh.geometry.dispose();
+  floorMesh.geometry=geoFrom(P,N,U,I);
+  floorMesh.scale.set(1.003,1,1.003);
+  floorMesh.visible=true;
+  document.querySelectorAll('#pFloorPick .fl-btn').forEach(b=>{
+    b.classList.toggle('on', Number(b.dataset.fl)===floorIdx);
+  });
+}
 el.addEventListener('click',()=>{ if(C.moved>6) return; if(hov) open(hov); else close(); });
 
 const panel=document.getElementById('panel');
-function open(r){
+function open(r, floorIdx){
   sel=r; const d=r.d, c=CAT[d.c];
   panel.querySelector('.cat').textContent=c.label; panel.querySelector('.cat').style.color=c.c;
   panel.querySelector('h3').textContent=d.n;
@@ -890,10 +946,19 @@ function open(r){
   document.getElementById('pLat').textContent=d.lat.toFixed(5)+'°N';
   document.getElementById('pLng').textContent=d.lng.toFixed(5)+'°E';
   document.getElementById('pNav').href='https://www.google.com/maps/search/?api=1&query='+d.lat+','+d.lng;
+  const fp=document.getElementById('pFloorPick'); fp.innerHTML='';
+  for(let i=0;i<d.fl;i++){
+    const btn=document.createElement('button'); btn.type='button'; btn.className='fl-btn'; btn.dataset.fl=String(i);
+    btn.textContent=i===0?'Ground':('Floor '+i);
+    btn.onclick=()=>{ if(activeFloor===i) clearFloor(); else showFloor(r,i); };
+    fp.appendChild(btn);
+  }
+  document.getElementById('kFloorPick').style.display=d.fl>0?'':'none';
+  if(floorIdx!=null && floorIdx>=0 && floorIdx<d.fl) showFloor(r,floorIdx); else clearFloor();
   panel.classList.add('open'); document.body.classList.add('panel-open'); showHL(r,false);
   flyTo(d.x,d.z, Math.max(95, Math.sqrt(d.a)*2.6), 0.88);
 }
-function close(){ panel.classList.remove('open'); document.body.classList.remove('panel-open'); sel=null; if(!hov) hideHL(); }
+function close(){ panel.classList.remove('open'); document.body.classList.remove('panel-open'); sel=null; clearFloor(); if(!hov) hideHL(); }
 document.getElementById('pClose').onclick=close;
 
 /* ══════════════════════════════ filters ══════════════════════════════════ */
@@ -904,7 +969,12 @@ Object.keys(CAT).forEach(k=>{
   const e=document.createElement('div'); e.className='chip';
   e.innerHTML='<span class="sw" style="background:'+CAT[k].c+'"></span>'+CAT[k].label+'<span class="n">'+n+'</span>';
   e.onclick=()=>{ if(hidden.has(k)){hidden.delete(k);e.classList.remove('off');} else {hidden.add(k);e.classList.add('off');}
-    named.forEach(r=>{ if(r.d.c===k && r.pin) r.pin.visible=!hidden.has(k); });
+    named.forEach(r=>{
+      if(r.d.c===k){
+        if(r.pin) r.pin.visible=!hidden.has(k);
+        if(r.label) r.label.visible=labelsOn && !hidden.has(k);
+      }
+    });
     if(hov&&hidden.has(hov.d.c)) setHov(null);
   };
   fw.appendChild(e);
@@ -966,6 +1036,11 @@ setTOD('day');
 const TOURIDS=['library','lt','gblock','tan','directorate','auditorium','cos','kravings','oat','hA','vasudha','tslas','mech'];
 const tourStops=TOURIDS.map(id=>items.find(r=>r.d.id===id)).filter(Boolean);
 let touring=false,ti=0,tt=0;
+document.getElementById('lblBtn').onclick=()=>{
+  labelsOn=!labelsOn;
+  document.getElementById('lblBtn').classList.toggle('active',labelsOn);
+  named.forEach(r=>{ if(r.label) r.label.visible=labelsOn && !hidden.has(r.d.c); });
+};
 document.getElementById('tourBtn').onclick=()=>{
   touring=!touring; ti=0; tt=0;
   const b=document.getElementById('tourBtn');
@@ -1010,6 +1085,15 @@ const botStatus=document.getElementById('botStatus'), botDot=document.getElement
 const botCfg=document.getElementById('botCfg'), botApiInput=document.getElementById('botApiInput');
 const chatHistory=[];
 let backendOnline=false;
+let campusKB=null;
+fetch('data/campus_kb.json').then(r=>r.ok?r.json():null).then(d=>{
+  campusKB=d;
+  if(!backendOnline&&!API_URL&&campusKB){ botStatus.textContent='campus KB'; }
+}).catch(()=>{});
+
+bot.addEventListener('pointerenter',()=>{ setHov(null); tip.classList.remove('show'); });
+panel.addEventListener('pointerenter',()=>{ setHov(null); tip.classList.remove('show'); });
+el.addEventListener('pointerleave',()=>{ setHov(null); tip.classList.remove('show'); });
 
 function getApiUrl(){
   const qp=new URLSearchParams(location.search).get('api');
@@ -1028,7 +1112,7 @@ async function checkBackend(){
   API_URL=getApiUrl();
   if(!API_URL){
     backendOnline=false;
-    botStatus.textContent='campus local';
+    botStatus.textContent=campusKB?'campus KB':'campus local';
     botStatus.classList.add('off');
     botDot.style.background='#ffb03a';
     return false;
@@ -1091,10 +1175,64 @@ function findB(t){
   return bs>=4?best:null;
 }
 
+function parseFloorIdx(rec){
+  const s=((rec?.floor||'')+' '+(rec?.cabin||'')).toLowerCase();
+  if(s.includes('ground')||s.includes('level 00')) return 0;
+  const m=s.match(/\b([0-9]+)(?:st|nd|rd|th)?\s*floor\b|\bfloor\s*([0-9]+)\b/);
+  return m?Number(m[1]||m[2]):null;
+}
+
 function localFallbackAnswer(text){
   const t=text.toLowerCase();
+  if(/^(hi|hello|hey|namaste|sat sri)/.test(t.trim())) return 'Hey! Ask me where a professor sits, hostel fees, TIET rules, or any campus building.';
+
+  if(campusKB){
+    // 1. Hostel fees lookup (e.g. "M hostel fee", "fees of hostel j", "mess fee")
+    if(/\b(fee|fees|mess|rent)\b/.test(t) && /\b(hostel|hall|mess)\b/.test(t)){
+      const hm=t.match(/\b(?:hostel[\s-]*([a-q])|([a-q])\s*hostel)\b/i);
+      const letter=(hm?(hm[1]||hm[2]):'').toLowerCase();
+      const rows=campusKB.hostel_fees?.rows||{};
+      if(letter && rows[letter]){
+        const r=rows[letter];
+        if(r.building_id) window.ThaparVerse.goTo(r.building_id);
+        return '<b>'+esc(r.hostel)+'</b><br>'+esc(r.fees)+'<br><b>Mess Fee:</b> '+esc(campusKB.hostel_fees.mess_fee)+'<br><small style="color:#95a3b8">'+esc(campusKB.hostel_fees.legend)+' · '+esc(campusKB.hostel_fees.source)+'</small>';
+      }
+      if(/\bmess\b/.test(t)){
+        return '<b>Patiala Campus Mess Fee:</b> '+esc(campusKB.hostel_fees.mess_fee)+'<br><small style="color:#95a3b8">Ask with a hostel letter (e.g. "M hostel fee") for room charges.</small>';
+      }
+    }
+
+    // 2. Faculty / Office cabin lookup
+    const stop=new Set(['where','is','the','cabin','office','room','floor','block','building','of','dr','prof','professor','sir','find','locate','tell','me','about','email','in']);
+    const qToks=t.split(/[^a-z0-9]+/).filter(w=>w.length>=2 && !stop.has(w));
+    let bestFac=null, bestScore=0;
+    (campusKB.faculty||[]).forEach(f=>{
+      const hay=[f.name,...(f.aliases||[]),f.department,f.role,f.cabin].join(' ').toLowerCase();
+      let sc=0;
+      [f.name,...(f.aliases||[])].forEach(n=>{ const nl=n.toLowerCase(); if(nl && t.includes(nl)) sc+=5; });
+      qToks.forEach(w=>{ if(hay.includes(w)) sc+=1; });
+      if(sc>bestScore){ bestScore=sc; bestFac=f; }
+    });
+    if(bestFac && (bestScore>=2 || /\b(cabin|professor|prof|dr\.?|office|hod|doaa|dosa|coe|cilp|ticc)\b/.test(t) && bestScore>=1)){
+      const fl=parseFloorIdx(bestFac);
+      if(bestFac.building_id) window.ThaparVerse.goTo(bestFac.building_id, fl);
+      return '<b>'+esc(bestFac.name)+'</b> — '+esc(bestFac.role)+'<br>• Building: '+esc(bestFac.building_name)+' | Floor: '+esc(bestFac.floor)+' | Cabin: '+esc(bestFac.cabin)+(bestFac.email?'<br>• Email: '+esc(bestFac.email):'');
+    }
+
+    // 3. Verified TIET rules & FAQs
+    let bestRule=null, rScore=0;
+    (campusKB.rules||[]).forEach(rule=>{
+      let sc=0;
+      (rule.keywords||[]).forEach(k=>{ if(t.includes(k.toLowerCase())) sc++; });
+      if(sc>rScore){ rScore=sc; bestRule=rule; }
+    });
+    if(bestRule && rScore>=1){
+      return esc(bestRule.answer)+'<br><small style="color:#95a3b8">Source: '+esc(bestRule.source)+'</small>';
+    }
+  }
+
   const hit=findB(t);
-  if(hit){ open(hit); return '<b>'+esc(hit.d.n)+'</b> — '+esc(hit.d.d||CAT[hit.d.c].label+' building.')+'<br><i>(Local campus lookup — start/configure the backend for professor cabins &amp; TIET document Q&amp;A.)</i>'; }
+  if(hit){ open(hit); return '<b>'+esc(hit.d.n)+'</b> — '+esc(hit.d.d||CAT[hit.d.c].label+' building.'); }
   const byCat=c=>named.filter(r=>r.d.c===c);
   if(/(food|eat|canteen|hungry|lunch|cafe|coffee|kravings)/.test(t)){
     const f=byCat('dining'); if(f.length) open(f[0]);
@@ -1106,8 +1244,7 @@ function localFallbackAnswer(text){
   }
   if(/librar|study|book/.test(t)){ const l=named.find(r=>r.d.id==='library'); if(l){open(l); return esc(l.d.d);} }
   if(/fest|event|concert|auditorium|oat/.test(t)){ const o=named.find(r=>r.d.id==='oat'); if(o){open(o); return 'Big events run at the Auditorium and the Open Air Theatre (OAT).';} }
-  if(/hello|hi|hey|namaste|sat sri/.test(t)) return 'Hey! Ask me where a professor sits, where a campus block is, or about TIET rules.';
-  return 'Backend is currently offline. Start the Python backend (<code>uvicorn main:app --port 8000</code>) or click <b>API</b> above to connect your deployed backend URL for professor cabins and TIET document Q&amp;A.';
+  return 'Try asking about a hostel fee (e.g. "M hostel fee"), a professor/office ("Dr. Neeraj Kumar", "COE"), a TIET rule ("attendance", "leave", "hostel timings"), or click <b>API</b> to connect your live backend URL.';
 }
 
 function renderBackendReply(data){
@@ -1126,8 +1263,9 @@ function renderBackendReply(data){
   if(data.fly_to_id){
     const target=items.find(x=>x.d.id===data.fly_to_id||(x.d.n&&x.d.n.toLowerCase()===String(data.fly_to_name||'').toLowerCase()));
     if(target){
-      open(target);
-      parts.push('<button type="button" class="flybtn" data-fly="'+esc(target.d.id)+'">Fly to '+esc(target.d.n)+'</button>');
+      const fl=data.fly_to_floor!=null?Number(data.fly_to_floor):null;
+      open(target, fl);
+      parts.push('<button type="button" class="flybtn" data-fly="'+esc(target.d.id)+'"'+(fl!=null?' data-fl="'+fl+'"':'')+'>Fly to '+esc(target.d.n)+(fl!=null?' · '+(fl===0?'Ground':'Floor '+fl):'')+'</button>');
     }
   }
 
@@ -1149,7 +1287,10 @@ function renderBackendReply(data){
 
   const node=say('bot',parts.join(''));
   node.querySelectorAll('[data-fly]').forEach(btn=>{
-    btn.onclick=()=>window.ThaparVerse.goTo(btn.getAttribute('data-fly'));
+    btn.onclick=()=>{
+      const flAttr=btn.getAttribute('data-fl');
+      window.ThaparVerse.goTo(btn.getAttribute('data-fly'), flAttr!=null?Number(flAttr):null);
+    };
   });
 }
 
@@ -1173,7 +1314,7 @@ async function askQuestion(v){
   }catch(err){
     loading.remove();
     backendOnline=false;
-    botStatus.textContent='offline fallback';
+    botStatus.textContent=(!API_URL&&campusKB)?'campus KB':'offline fallback';
     botStatus.classList.add('off');
     botDot.style.background='#ffb03a';
     const fallback=localFallbackAnswer(v);
@@ -1203,7 +1344,7 @@ document.getElementById('pAsk').onclick=()=>{
 };
 
 window.ThaparVerse = {
-  goTo: id => { const r=items.find(x=>x.d.id===id||(x.d.n&&x.d.n===id)); if(r) open(r); return !!r; },
+  goTo: (id, floorIdx) => { const r=items.find(x=>x.d.id===id||(x.d.n&&x.d.n===id)); if(r) open(r, floorIdx); return !!r; },
   list: () => named.map(r=>({id:r.d.id,name:r.d.n,category:r.d.c,floors:r.d.fl,area_m2:r.d.a,lat:r.d.lat,lng:r.d.lng})),
   say: h => { bot.classList.add('open'); say('bot',h); },
   setApiUrl: url => { localStorage.setItem('thaparverse_api_url', String(url||'').replace(/\/$/,'')); return checkBackend(); }
@@ -1232,14 +1373,30 @@ function loop(now){
 
   const time=now*0.001;
   named.forEach(r=>{
-    if(!r.pin||!r.pin.visible) return;
     const on=(sel===r)||(hov===r);
-    r.pin.position.y=r.pin.userData.y0+Math.sin(time*1.5+r.d.x*0.03)*1.5;
-    const dc=camera.position.distanceTo(r.pin.position);
-    const s=THREE.MathUtils.clamp(dc*0.030,7,20)*(on?1.5:1);
-    r.pin.scale.set(s,s,1);
-    r.pin.material.opacity=THREE.MathUtils.clamp(1-(dc-950)/400, on?1:0.30, 1);
+    if(r.pin && r.pin.visible){
+      r.pin.position.y=r.pin.userData.y0+Math.sin(time*1.5+r.d.x*0.03)*1.5;
+      const dc=camera.position.distanceTo(r.pin.position);
+      const s=THREE.MathUtils.clamp(dc*0.030,7,20)*(on?1.5:1);
+      r.pin.scale.set(s,s,1);
+      r.pin.material.opacity=THREE.MathUtils.clamp(1-(dc-950)/400, on?1:0.30, 1);
+    }
+    if(r.label){
+      const show = (labelsOn && !hidden.has(r.d.c)) || on;
+      if(!show){ r.label.visible=false; return; }
+      const dc=camera.position.distanceTo(r.label.position);
+      const nearOk = on || r.label.userData.major || dc<560;
+      r.label.visible = nearOk;
+      if(!nearOk) return;
+      const hScale=THREE.MathUtils.clamp(dc*0.026, 7.5, 21)*(on?1.18:1);
+      r.label.scale.set(hScale*r.label.userData.aspect, hScale, 1);
+      r.label.position.y=r.label.userData.y0+Math.sin(time*1.5+r.d.x*0.03)*1.2;
+      r.label.material.opacity = on ? 1 : (r.label.userData.major ? THREE.MathUtils.clamp(1-(dc-1050)/400, 0.45, 0.96) : THREE.MathUtils.clamp(1-(dc-380)/180, 0, 0.92));
+    }
   });
+  if(floorMesh.visible){
+    floorMat.opacity = 0.48 + Math.sin(time*3.2)*0.16;
+  }
 
   walkers.forEach(w=>{
     const u=w.userData, p=u.path;

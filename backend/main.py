@@ -253,6 +253,16 @@ def _format_faculty_reply(records: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def _parse_floor_index(record: dict) -> int | None:
+    text = f"{record.get('floor', '')} {record.get('cabin', '')}".lower()
+    if "ground" in text or "level 00" in text:
+        return 0
+    m = re.search(r"\b([0-9]+)(?:st|nd|rd|th)?\s*floor\b|\bfloor\s*([0-9]+)\b", text)
+    if m:
+        return int(m.group(1) or m.group(2))
+    return None
+
+
 @app.post("/assistant")
 def assistant(req: AssistantRequest):
     """Unified endpoint for the 3D frontend: handles faculty cabins, campus buildings, and TIET docs."""
@@ -268,7 +278,7 @@ def assistant(req: AssistantRequest):
     if re.match(r"^\s*(hi|hello|hey|namaste|sat sri akal)\b[!.\s]*$", req.message, re.I):
         return {
             "mode": "assistant",
-            "answer": "Hey! Ask me where a professor's cabin is, ask me to locate any of the 53 campus buildings, or ask about TIET attendance, leave, exams, hostels, fees, and scholarships.",
+            "answer": "Hey! Ask me where a professor's cabin is, ask me to locate any of the 52 campus buildings, or ask about TIET attendance, leave, exams, hostels, fees, and scholarships.",
             "confidence": "high",
             "intent": "CAMPUS",
             "fly_to_id": None,
@@ -287,6 +297,7 @@ def assistant(req: AssistantRequest):
             "intent": "FACULTY_CABIN",
             "fly_to_id": top_fac.get("building_id"),
             "fly_to_name": top_fac.get("building_name"),
+            "fly_to_floor": _parse_floor_index(top_fac),
             "faculty": faculty_hits,
             "sources": [],
             "escalation": None,

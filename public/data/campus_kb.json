@@ -1,0 +1,346 @@
+{
+  "faculty": [
+    {
+      "id": "csed-head-neeraj-kumar",
+      "name": "Dr. Neeraj Kumar",
+      "aliases": [
+        "Neeraj Kumar",
+        "Prof. Neeraj Kumar",
+        "CSED Head",
+        "HOD CSED"
+      ],
+      "role": "Professor / CSED Head Office",
+      "department": "Computer Science and Engineering (CSED)",
+      "building_id": "tan",
+      "building_name": "Tan Complex",
+      "floor": "Verify floor in data/faculty.json",
+      "cabin": "CSED Head Office (verify room number in data/faculty.json)",
+      "email": "neeraj.kumar@thapar.edu",
+      "office_hours": "Mon-Fri working hours",
+      "specialization": "Computer Science, Networks, IoT"
+    },
+    {
+      "id": "doaa-office",
+      "name": "Dean of Academic Affairs (DOAA)",
+      "aliases": [
+        "DOAA",
+        "Dean Academic Affairs",
+        "Academic Office",
+        "Leave Approval"
+      ],
+      "role": "Administrative Office",
+      "department": "Dean of Academic Affairs",
+      "building_id": "deans",
+      "building_name": "Dean's Office",
+      "floor": "Ground / 1st Floor",
+      "cabin": "DOAA Office",
+      "email": "doaaoffice@thapar.edu",
+      "office_hours": "Mon-Fri 9:00 AM - 5:00 PM",
+      "specialization": "Leave approvals, academic regulations, scholarships"
+    },
+    {
+      "id": "dosa-office",
+      "name": "Dean of Student Affairs (DOSA)",
+      "aliases": [
+        "DOSA",
+        "Student Affairs",
+        "Dean Student Affairs"
+      ],
+      "role": "Administrative Office",
+      "department": "Student Affairs",
+      "building_id": "deans",
+      "building_name": "Dean's Office",
+      "floor": "Ground Floor",
+      "cabin": "DOSA Office",
+      "email": "dosa.office@thapar.edu",
+      "office_hours": "Mon-Fri 9:00 AM - 5:00 PM",
+      "specialization": "Hostels, student clubs, campus affairs"
+    },
+    {
+      "id": "academic-section-skguleria",
+      "name": "Academic Section (Course Registration)",
+      "aliases": [
+        "Academic Section",
+        "SK Guleria",
+        "Add Drop Office",
+        "Bonafide Office"
+      ],
+      "role": "Administrative Office",
+      "department": "Academic Section",
+      "building_id": "directorate",
+      "building_name": "Directorate",
+      "floor": "Ground Floor",
+      "cabin": "Academic Section Counter",
+      "email": "skguleria@thapar.edu",
+      "office_hours": "Mon-Fri 9:00 AM - 5:00 PM",
+      "specialization": "Course registration, add/drop, bonafide certificates"
+    },
+    {
+      "id": "exam-section-coe",
+      "name": "Controller of Examinations (COE)",
+      "aliases": [
+        "COE",
+        "Examination Section",
+        "Exam Cell",
+        "Re-evaluation Office"
+      ],
+      "role": "Administrative Office",
+      "department": "Examination Section",
+      "building_id": "directorate",
+      "building_name": "Directorate",
+      "floor": "1st Floor",
+      "cabin": "Examination Section",
+      "email": "coe@thapar.edu",
+      "office_hours": "Mon-Fri 9:00 AM - 5:00 PM",
+      "specialization": "Mid/End sem exams, auxiliary exams, re-evaluation, I-grade"
+    },
+    {
+      "id": "accounts-rachna-wadhwa",
+      "name": "Accounts & Fee Section (Rachna Wadhwa)",
+      "aliases": [
+        "Accounts Section",
+        "Fee Counter",
+        "Rachna Wadhwa",
+        "Tuition Fee Office"
+      ],
+      "role": "Administrative Office",
+      "department": "Accounts Section",
+      "building_id": "directorate",
+      "building_name": "Directorate",
+      "floor": "Ground Floor",
+      "cabin": "Accounts Section",
+      "email": "rachnawadhwa@thapar.edu",
+      "office_hours": "Mon-Fri 9:00 AM - 5:00 PM",
+      "specialization": "Semester fees, fee receipts, refunds"
+    },
+    {
+      "id": "cilp-asjawanda",
+      "name": "Centre for Industrial Liaison & Placement (CILP)",
+      "aliases": [
+        "CILP",
+        "CLIP",
+        "Placement Cell",
+        "T&P Cell",
+        "AS Jawanda"
+      ],
+      "role": "Placement Office",
+      "department": "CILP",
+      "building_id": "bblock",
+      "building_name": "B-Block",
+      "floor": "Ground Floor",
+      "cabin": "B-Block Ground Floor (CILP Office)",
+      "email": "asjawanda@thapar.edu",
+      "office_hours": "Mon-Fri 9:00 AM - 5:00 PM",
+      "specialization": "Campus placements and internships"
+    },
+    {
+      "id": "ticc-gblock",
+      "name": "Thapar Institute Counselling Cell (TICC)",
+      "aliases": [
+        "TICC",
+        "Counselling Cell",
+        "Student Counsellor"
+      ],
+      "role": "Counselling Office",
+      "department": "TICC",
+      "building_id": "gblock",
+      "building_name": "G Block",
+      "floor": "Ground / 1st Floor",
+      "cabin": "Rooms 104 & 105 (TICC), G Block",
+      "email": "queries_studentaffairs@thapar.edu",
+      "office_hours": "Mon-Fri working hours",
+      "specialization": "Student counselling and mental wellness"
+    }
+  ],
+  "hostel_fees": {
+    "source": "Fee Structure Odd Sem July to Dec (2026-27).pdf",
+    "mess_fee": "Rs. 26,900/- per semester (Patiala Campus)",
+    "legend": "1S = Single, 2S = Double sharing, 3S = Triple sharing, 4S = Four sharing",
+    "rows": {
+      "a": {
+        "hostel": "Hostel-A (Agira Hall)",
+        "building_id": "agira",
+        "fees": "2S-AC Shared Attached Toilet: Rs. 61,500/sem"
+      },
+      "b": {
+        "hostel": "Hostel-B (Amritam Hall)",
+        "building_id": "amritam",
+        "fees": "1S-AC Common: Rs. 60,000 | 2S-AC Common: Rs. 57,000/sem"
+      },
+      "c": {
+        "hostel": "Hostel-C (Prithvi Hall)",
+        "building_id": "prithvi",
+        "fees": "2S-AC Common: Rs. 57,000 | 3S-AC Common: Rs. 50,500/sem"
+      },
+      "d": {
+        "hostel": "Hostel-D (Neeram Hall)",
+        "building_id": "neeram",
+        "fees": "2S-AC Shared Attached Toilet: Rs. 61,500/sem"
+      },
+      "e": {
+        "hostel": "Hostel-E (Vasudha Hall)",
+        "building_id": "hostelE",
+        "fees": "1S-AC: Rs. 60,000 | 2S-AC: Rs. 57,000 | 3S-AC: Rs. 50,500 | 4S-AC: Rs. 45,600/sem"
+      },
+      "g": {
+        "hostel": "Hostel-G (Vasudha Hall)",
+        "building_id": "hostelG",
+        "fees": "1S-AC: Rs. 60,000 | 3S-AC: Rs. 50,500 | 4S-AC: Rs. 45,600/sem"
+      },
+      "h": {
+        "hostel": "Hostel-H (Vyan Hall)",
+        "building_id": "hostelH",
+        "fees": "2S Non-AC: Rs. 45,500 | 2S-AC: Rs. 57,000 | 3S Non-AC: Rs. 39,500 | 3S-AC: Rs. 50,500 | 4S Non-AC: Rs. 34,600 | 4S-AC: Rs. 45,600/sem"
+      },
+      "i": {
+        "hostel": "Hostel-I (Ira Hall)",
+        "building_id": "ira",
+        "fees": "1S Non-AC: Rs. 51,000 | 1S-AC: Rs. 60,000 | 2S-AC: Rs. 57,000 | 3S Non-AC: Rs. 39,500 | 3S-AC: Rs. 50,500/sem"
+      },
+      "j": {
+        "hostel": "Hostel-J (Tejas Hall)",
+        "building_id": "tejas",
+        "fees": "1S Non-AC: Rs. 51,000 | 1S-AC: Rs. 60,000 | 2S Non-AC: Rs. 45,500 | 2S-AC: Rs. 57,000 | 3S Non-AC: Rs. 39,500 | 4S Non-AC: Rs. 34,600/sem"
+      },
+      "k": {
+        "hostel": "Hostel-K (Ambaram Hall)",
+        "building_id": "ambaram",
+        "fees": "2S Non-AC: Rs. 45,500 | 2S-AC: Rs. 57,000/sem"
+      },
+      "l": {
+        "hostel": "Hostel-L",
+        "building_id": null,
+        "fees": "2S-AC Attached Toilet: Rs. 57,000/sem"
+      },
+      "m": {
+        "hostel": "Hostel-M / Extension (Anantam Hall)",
+        "building_id": "anantam",
+        "fees": "1S-AC Attached Toilet: Rs. 68,500 | 1S-AC Shared Attached: Rs. 78,500 | 2S-AC Attached: Rs. 65,000 | 2S-AC Shared Attached: Rs. 61,500/sem"
+      },
+      "n": {
+        "hostel": "Hostel-N (Ananta Hall)",
+        "building_id": "ananta",
+        "fees": "1S-AC Attached: Rs. 68,500 | 1S-AC Shared: Rs. 78,500 | 2S-AC Shared: Rs. 61,500/sem"
+      },
+      "o": {
+        "hostel": "Hostel-O (Vyom Hall)",
+        "building_id": "vyom",
+        "fees": "2S-AC Shared Attached Toilet: Rs. 61,500/sem"
+      },
+      "q": {
+        "hostel": "Hostel-Q (Vahni Hall)",
+        "building_id": "vahni",
+        "fees": "2S-AC Shared Attached Toilet: Rs. 61,500/sem"
+      }
+    }
+  },
+  "rules": [
+    {
+      "id": "faq-elective-change",
+      "keywords": [
+        "change",
+        "elective",
+        "after",
+        "registering?"
+      ],
+      "answer": "Fill form provided by department head if you fail to fill the form within the given deadline either approach the department head or you are stuck with that elective.",
+      "source": "Academic Regulations 2024, Section X.Y"
+    },
+    {
+      "id": "faq-attendance-minimum",
+      "keywords": [
+        "what",
+        "minimum",
+        "attendance",
+        "requirement",
+        "what",
+        "happens",
+        "fall",
+        "below"
+      ],
+      "answer": "75 % is the minimum attendance requirement and if you fall below it you get detained in that particular course, although some faculties have lower percentage requirements",
+      "source": "TIET Verified FAQ"
+    },
+    {
+      "id": "faq-leave-application",
+      "keywords": [
+        "apply",
+        "leave,",
+        "approves"
+      ],
+      "answer": "You apply for leaves by mailing doaa office and ccing your faculty with valid medical proof it is Doaa's decision to approve it.",
+      "source": "TIET Verified FAQ"
+    },
+    {
+      "id": "faq-bonafide-certificate",
+      "keywords": [
+        "bonafide",
+        "certificate?"
+      ],
+      "answer": "Go to admin block and ask staff there",
+      "source": "TIET Verified FAQ"
+    },
+    {
+      "id": "faq-re-evaluation",
+      "keywords": [
+        "what",
+        "procedure",
+        "re-evaluation",
+        "answer",
+        "sheet?"
+      ],
+      "answer": "Visit at the time given by faculty to see answer sheet there itself you can ask for re-evaluation.",
+      "source": "TIET Verified FAQ"
+    },
+    {
+      "id": "hostel-timings",
+      "keywords": [
+        "hostel",
+        "timing",
+        "timings",
+        "in-time",
+        "gate",
+        "curfew",
+        "entry",
+        "night"
+      ],
+      "answer": "Routine hostel operational hours: 6:00 AM to 8:00 PM. Hostel In-Time: 8:30 PM. Campus Main Gate In-Time: 8:00 PM. Movement beyond these hours requires prior approval.",
+      "source": "Hostel_Timings.pdf"
+    },
+    {
+      "id": "i-grade",
+      "keywords": [
+        "i-grade",
+        "grade",
+        "incomplete",
+        "est",
+        "missed"
+      ],
+      "answer": "Students unable to appear in the End Semester Test (EST) due to genuine medical reasons (or permissible placement/exam clashes) may apply for an 'I' (Incomplete) grade through DOAA.",
+      "source": "I-Grade_Notice.pdf"
+    },
+    {
+      "id": "makeup-test",
+      "keywords": [
+        "make-up",
+        "makeup",
+        "mst",
+        "mid-semester",
+        "mid"
+      ],
+      "answer": "If you miss your Mid-Semester Test (MST) due to medical reasons, you can apply for a make-up test as per the DoAA Make-up Test notice.",
+      "source": "Notice_for_Make-up_Test_March-2026.pdf"
+    },
+    {
+      "id": "auxiliary-exam",
+      "keywords": [
+        "auxiliary",
+        "aux",
+        "supplementary",
+        "backlog"
+      ],
+      "answer": "Students with pending 'E' or 'I' grades can register for Auxiliary Examinations (max 6 subjects per notice).",
+      "source": "Auxiliary_Examinations_Aug.2026.pdf"
+    }
+  ]
+}
