@@ -29,8 +29,6 @@ thaparverse/
 ├── public/
 │   ├── index.html            # 3D viewer + hover tooltip
 │   ├── data/buildings.json   # building metadata
-│   └── models/               # exported .glb files (campus.glb)
-├── blender/                  # .blend source files (optional, large)
 ├── docs/                     # screenshots, notes
 └── .github/workflows/        # CI/CD
 ```
@@ -43,30 +41,9 @@ cd thaparverse/public
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000. Place your exported model at `public/models/campus.glb`.
 
-## Blender export rules
 
-Object names in Blender must match the keys in `public/data/buildings.json`:
 
-- `CSED_Building`
-- `Library_Building`
-- `LP_Building`
-
-Export with **File > Export > glTF 2.0 (.glb)** and enable **Draco mesh compression**.
-
-## Roadmap
-
-- [x] Campus layout from GIS/satellite data
-- [ ] Model CSED, Library, LP Block
-- [ ] Export optimized GLB
-- [ ] Hover info tooltips
-- [ ] Add more buildings
-- [ ] AI chatbot (professors, classes, facilities)
-- [ ] Deploy to AWS (S3 + CloudFront)
-- [ ] CI/CD with GitHub Actions
-
-## Screenshots
 
 Add screenshots to `docs/` and link them here.
 
