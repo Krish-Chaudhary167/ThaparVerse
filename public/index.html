@@ -1078,11 +1078,14 @@ function say(w,h){const d=document.createElement('div');d.className='msg '+w;d.i
 
 function findB(t){
   let best=null,bs=0;
+  const hm=t.match(/\b(?:hostel[\s-]*([a-q])|([a-q])\s*hostel)\b/i);
+  const hCode=hm?(hm[1]||hm[2]).toLowerCase():'';
   named.forEach(r=>{
-    const n=r.d.n.toLowerCase();
+    const n=r.d.n.toLowerCase(), d=(r.d.d||'').toLowerCase();
     let s=0;
-    if(t.includes(n)) s=n.length*3;
-    else{ n.split(/[^a-z0-9]+/).forEach(w=>{ if(w.length>2 && t.includes(w)) s+=w.length; }); }
+    if(hCode && (d.includes('hostel-'+hCode)||n.includes('hostel-'+hCode)||n.includes('hostel '+hCode))) s=40;
+    else if(t.includes(n)) s=n.length*3;
+    else{ n.split(/[^a-z0-9]+/).forEach(w=>{ if(w.length>2 && !['hall','block','hostel','complex','building'].includes(w) && t.includes(w)) s+=w.length; }); }
     if(s>bs){bs=s;best=r;}
   });
   return bs>=4?best:null;
@@ -1121,7 +1124,7 @@ function renderBackendReply(data){
   parts.push('<div>'+fmtText(data.answer||'')+'</div>');
 
   if(data.fly_to_id){
-    const target=items.find(x=>x.d.id===data.fly_to_id||x.d.n.toLowerCase()===String(data.fly_to_name||'').toLowerCase());
+    const target=items.find(x=>x.d.id===data.fly_to_id||(x.d.n&&x.d.n.toLowerCase()===String(data.fly_to_name||'').toLowerCase()));
     if(target){
       open(target);
       parts.push('<button type="button" class="flybtn" data-fly="'+esc(target.d.id)+'">Fly to '+esc(target.d.n)+'</button>');
@@ -1154,6 +1157,7 @@ async function askQuestion(v){
   if(!v) return;
   say('me',esc(v));
   const loading=say('bot','Thinking…');
+  let data=null;
   try{
     if(!API_URL) throw new Error('no-api');
     const res=await fetch(API_URL+'/assistant',{
@@ -1165,14 +1169,7 @@ async function askQuestion(v){
       const err=await res.json().catch(()=>({}));
       throw new Error(err.detail||('HTTP '+res.status));
     }
-    const data=await res.json();
-    loading.remove();
-    backendOnline=true;
-    botStatus.textContent='live AI';
-    botStatus.classList.remove('off');
-    botDot.style.background='#3ddc97';
-    renderBackendReply(data);
-    chatHistory.push({role:'user',text:v},{role:'assistant',text:(data.answer||'').slice(0,500)});
+    data=await res.json();
   }catch(err){
     loading.remove();
     backendOnline=false;
@@ -1181,7 +1178,15 @@ async function askQuestion(v){
     botDot.style.background='#ffb03a';
     const fallback=localFallbackAnswer(v);
     say('bot',fallback);
+    return;
   }
+  loading.remove();
+  backendOnline=true;
+  botStatus.textContent='live AI';
+  botStatus.classList.remove('off');
+  botDot.style.background='#3ddc97';
+  renderBackendReply(data);
+  chatHistory.push({role:'user',text:v},{role:'assistant',text:(data.answer||'').slice(0,500)});
 }
 
 function send(){const v=botQ.value.trim();if(!v)return;botQ.value='';askQuestion(v);}
@@ -1198,7 +1203,7 @@ document.getElementById('pAsk').onclick=()=>{
 };
 
 window.ThaparVerse = {
-  goTo: id => { const r=items.find(x=>x.d.id===id||x.d.n===id); if(r) open(r); return !!r; },
+  goTo: id => { const r=items.find(x=>x.d.id===id||(x.d.n&&x.d.n===id)); if(r) open(r); return !!r; },
   list: () => named.map(r=>({id:r.d.id,name:r.d.n,category:r.d.c,floors:r.d.fl,area_m2:r.d.a,lat:r.d.lat,lng:r.d.lng})),
   say: h => { bot.classList.add('open'); say('bot',h); },
   setApiUrl: url => { localStorage.setItem('thaparverse_api_url', String(url||'').replace(/\/$/,'')); return checkBackend(); }

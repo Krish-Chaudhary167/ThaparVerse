@@ -63,3 +63,11 @@ def test_numeral_expansion_and_search_endpoint():
 
     res = main.search(main.SearchRequest(query="hostel"))
     assert res["matched"] is True
+
+
+def test_hostel_m_fee_query_and_flyto():
+    _ensure_index()
+    data = main.assistant(main.AssistantRequest(message="tell me fees of m hostel"))
+    assert data["mode"] == "docs"
+    assert data["fly_to_id"] == "anantam"
+    assert "68,500" in data["answer"] or "Hostel-M" in data["answer"]

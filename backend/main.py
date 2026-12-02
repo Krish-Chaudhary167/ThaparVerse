@@ -306,7 +306,7 @@ def assistant(req: AssistantRequest):
 
     # 2. Campus building / location lookup (when query explicitly targets a building or CAMPUS intent)
     doc_intents = {
-        "ATTENDANCE", "LEAVE", "EXAMINATIONS", "FEES", "SCHOLARSHIP",
+        "ATTENDANCE", "LEAVE", "EXAMINATIONS", "FEES", "HOSTEL", "SCHOLARSHIP",
         "ELECTIVES", "COURSE_REGISTRATION", "ACADEMICS", "ADMINISTRATION",
     }
     loc_hits = _locations.search_locations(effective_query, top_k=3, min_score=0.28)

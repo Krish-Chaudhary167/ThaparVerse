@@ -92,16 +92,38 @@ def _extractive_fallback(question: str, hits: list[dict]) -> str:
     """Return a clean, directly usable grounded summary when no Gemini API key is set."""
     if not hits:
         return "I couldn't find a matching passage in the official Thapar documents."
-    q_words = {w for w in re.findall(r"[a-z0-9]{3,}", question.lower())}
+    q_lower = question.lower()
+    q_words = {w for w in re.findall(r"[a-z0-9]{3,}", q_lower)}
+    hm = re.search(r"\b(?:hostel[\s-]*([a-q])|([a-q])\s+hostel)\b", q_lower)
+    h_tag = f"hostel-{hm.group(1) or hm.group(2)}" if hm else ""
+
     lines = []
     for i, h in enumerate(hits[:3], start=1):
         raw = h["text"]
         if "Answer:" in raw:
             raw = raw.split("Answer:", 1)[1]
+
+        if h.get("doc_type") == "fee_schedule":
+            raw_lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+            picked = []
+            for ln in raw_lines:
+                ln_l = ln.lower()
+                if h_tag and re.search(rf"\bhostel\s*-\s*{re.escape(h_tag[-1])}\b", ln_l):
+                    picked.append(ln)
+                elif "mess fee" in ln_l or "1s:" in ln_l or "3s:" in ln_l:
+                    picked.append(ln)
+            if picked:
+                title = h.get("title", "Fee Schedule")
+                lines.append(f"• {'; '.join(picked)} [{title}, p.{h.get('page', 1)}] [S{i}]")
+                continue
+
         parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+|\n+", raw) if len(p.strip()) >= 12]
         best = max(
             parts,
-            key=lambda s: sum(1 for w in q_words if w in s.lower()) / max(1.0, len(s.split()) ** 0.35),
+            key=lambda s: (
+                sum(1 for w in q_words if w in s.lower())
+                + (3 if h_tag and h_tag in s.lower() else 0)
+            ) / max(1.0, len(s.split()) ** 0.35),
             default=raw.strip()[:240],
         )
         snippet = best[:260] + ("…" if len(best) > 260 else "")

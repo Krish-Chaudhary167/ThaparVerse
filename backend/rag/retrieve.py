@@ -95,6 +95,12 @@ def expand_query(query: str) -> list[str]:
             query,
         ))
 
+    hm = re.search(r"\b(?:hostel[\s-]*([a-q])|([a-q])\s+hostel)\b", query, re.IGNORECASE)
+    if hm:
+        letter = (hm.group(1) or hm.group(2)).upper()
+        _add(re.sub(r"\b(?:hostel[\s-]*[a-q]|[a-q]\s+hostel)\b", f"Hostel-{letter}", query, flags=re.I))
+        _add(f"{query} Hostel-{letter}")
+
     return variants
 
 
@@ -154,7 +160,7 @@ def _freshness_boost(meta: dict) -> float:
     doc_type = (meta.get("doc_type") or "").lower()
     if doc_type == "notice":
         boost *= 1.10
-    elif doc_type == "faq":
+    elif doc_type in {"faq", "fee_schedule"}:
         boost *= 1.18
 
     date_str = meta.get("effective_date") or ""

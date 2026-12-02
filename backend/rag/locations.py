@@ -48,14 +48,22 @@ def search_locations(query: str, top_k: int = 3, min_score: float = 0.14) -> lis
 
     q_lower = query.strip().lower()
     q_tokens = _tokens(query)
+    hm = re.search(r"\b(?:hostel[\s-]*([a-q])|([a-q])\s+hostel)\b", q_lower)
+    h_letter = (hm.group(1) or hm.group(2)) if hm else ""
     sims = cosine_similarity(_matrix, _vec.transform([query])).ravel()
 
     scored: list[tuple[float, dict]] = []
     for idx, loc in enumerate(_locations):
         name_l = loc["name"].lower()
+        desc_l = loc.get("description", "").lower()
         id_l = loc["id"].lower()
         score = float(sims[idx])
-        if re.search(rf"\b{re.escape(name_l)}\b", q_lower) or (
+        if h_letter and (
+            re.search(rf"\bhostel[\s-]+{re.escape(h_letter)}\b", name_l)
+            or re.search(rf"\bhostel[\s-]+{re.escape(h_letter)}\b", desc_l)
+        ):
+            score += 1.4
+        elif re.search(rf"\b{re.escape(name_l)}\b", q_lower) or (
             len(id_l) >= 2 and re.search(rf"\b{re.escape(id_l)}\b", q_lower)
         ):
             score += 1.0
